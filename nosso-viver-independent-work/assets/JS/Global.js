@@ -3,7 +3,7 @@
    Supabase Auth individual (projeto novo).
 ========================================= */
 
-const SUPABASE_URL = "mfluhwlihmwkkutrnbvc.supabase.co";
+const SUPABASE_URL = "https://mfluhwlihmwkkutrnbvc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i89P9632t9v9pluWOn24xw_rv5OmKxI";
 const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/nosso-viver`;
 
@@ -105,6 +105,20 @@ async function criarConta({ display_name, username, email, password }) {
     return { signedIn: false };
 }
 
+async function reenviarEmailConfirmacao(email) {
+    const endereco = String(email || "").trim();
+    if (!endereco) {
+        throw new Error("Informe o e-mail utilizado no cadastro.");
+    }
+
+    const { error } = await supabaseClient.auth.resend({
+        type: "signup",
+        email: endereco
+    });
+
+    if (error) throw error;
+}
+
 async function recuperarSenha(email) {
     const redirectTo = new URL("NossoViverEmDeus.html", window.location.href).href;
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email.trim(), { redirectTo });
@@ -119,6 +133,66 @@ async function garantirLogin() {
 }
 
 function configurarTelasAuth() {
+    const resendButton = document.getElementById("auth-resend-confirmation");
+    const loginResendButton = document.getElementById("auth-login-resend-confirmation");
+    let emailPendenteConfirmacao = "";
+
+    loginResendButton?.addEventListener("click", async () => {
+        const emailLogin = authViews.login?.querySelector('input[name="email"]')?.value || "";
+        if (!emailLogin.trim()) {
+            informarAuth("auth-login-form", "Digite seu e-mail para solicitar uma nova confirmação.");
+            authViews.login?.querySelector('input[name="email"]')?.focus();
+            return;
+        }
+
+        loginResendButton.disabled = true;
+        loginResendButton.textContent = "Enviando...";
+        try {
+            await reenviarEmailConfirmacao(emailLogin);
+            informarAuth(
+                "auth-login-form",
+                "Se essa conta estiver aguardando confirmação, um novo e-mail será enviado. Verifique também a caixa de spam.",
+                "success"
+            );
+        } catch (error) {
+            console.error("Erro ao reenviar confirmação:", error);
+            informarAuth(
+                "auth-login-form",
+                error.message || "Não foi possível reenviar o e-mail. Aguarde um pouco e tente novamente."
+            );
+        } finally {
+            loginResendButton.disabled = false;
+            loginResendButton.textContent = "Reenviar e-mail de confirmação";
+        }
+    });
+
+    resendButton?.addEventListener("click", async () => {
+        if (!emailPendenteConfirmacao) {
+            informarAuth("auth-signup-form", "Informe novamente o e-mail utilizado no cadastro.");
+            return;
+        }
+
+        resendButton.disabled = true;
+        resendButton.textContent = "Enviando...";
+        try {
+            await reenviarEmailConfirmacao(emailPendenteConfirmacao);
+            informarAuth(
+                "auth-signup-form",
+                "Se o cadastro estiver aguardando confirmação, um novo e-mail será enviado. Verifique também a caixa de spam.",
+                "success"
+            );
+        } catch (error) {
+            console.error("Erro ao reenviar confirmação:", error);
+            informarAuth(
+                "auth-signup-form",
+                error.message || "Não foi possível reenviar o e-mail. Aguarde um pouco e tente novamente."
+            );
+        } finally {
+            resendButton.disabled = false;
+            resendButton.textContent = "Reenviar e-mail de confirmação";
+        }
+    });
+
     document.querySelectorAll("[data-auth-view]").forEach((button) => {
         button.addEventListener("click", () => {
             const view = button.dataset.authView;
@@ -149,17 +223,24 @@ function configurarTelasAuth() {
         const form = event.currentTarget;
         const button = form.querySelector('button[type="submit"]');
         const dados = Object.fromEntries(new FormData(form).entries());
+        const resendButton = document.getElementById("auth-resend-confirmation");
         button.disabled = true; button.textContent = "Criando conta...";
+        if (resendButton) resendButton.hidden = true;
         try {
             const resultado = await criarConta(dados);
-            form.reset();
             if (resultado.signedIn) {
+                form.reset();
                 definirEstadoAutenticado(true);
                 window.dispatchEvent(new CustomEvent("nosso-viver:authenticated"));
             } else {
-                informarAuth("auth-signup-form", "Conta criada. Confira seu e-mail para confirmar o cadastro e, depois, entre com sua senha.", "success");
+                emailPendenteConfirmacao = String(dados.email || "").trim();
+                form.reset();
+                if (resendButton) resendButton.hidden = false;
+                informarAuth("auth-signup-form", "Conta criada. Confira seu e-mail para confirmar o cadastro. Se não receber, use o botão abaixo para solicitar outro envio.", "success");
             }
         } catch (error) {
+            emailPendenteConfirmacao = "";
+            if (resendButton) resendButton.hidden = true;
             console.error("Erro ao criar conta:", error);
             informarAuth("auth-signup-form", error.message || "Não foi possível criar sua conta.");
         } finally { button.disabled = false; button.textContent = "Criar minha conta"; }

@@ -50,6 +50,10 @@ function cleanHtmlText(v: string | null): string {
 
 Deno.serve(async (req: Request) => {
   const headers = cors(req);
+  // Garante que respostas de validação também incluam os cabeçalhos CORS.
+  // Sem isso, o navegador pode ocultar erros retornados por fail() como se fossem falhas de conexão.
+  const fail = (message: string, status = 400): Response =>
+    reply({ success: false, error: message }, status, headers);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return reply({ error: "Método não permitido." }, 405, headers);
 

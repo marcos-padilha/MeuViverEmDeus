@@ -35,10 +35,7 @@ let cadernosDisponiveisPregacao = [];
 let carregandoPregacoes = false;
 let carregandoEstudosPregacao = false;
 
-let metadadosTemaPregacao = {
-    descricao: "",
-    abordagem: ""
-};
+let metadadosTemaPregacao = {descricao: "", abordagem: ""};
 // Orações e reflexões
 let oracoesReflexoes = [];
 let oracaoReflexaoAtual = null;

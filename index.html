@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#315b70">
-    <title>Nosso Viver em Deus | Nosso Cantinho</title>
+    <title>Meu viver em Deus</title>
     <link rel="stylesheet" href="/nosso-viver-independent-work/assets/CSS/global.css">
     <link rel="stylesheet" href="/nosso-viver-independent-work/assets/CSS/NossoViver.css">
 </head>
@@ -26,6 +26,9 @@
                 <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
                 <p class="auth-status" id="auth-login-status" role="status" aria-live="polite"></p>
                 <button class="auth-primary" type="submit">Entrar</button>
+                <button class="auth-text-button" id="auth-login-resend-confirmation" type="button">
+                    Reenviar e-mail de confirmação
+                </button>
                 <button class="auth-text-button" type="button" data-auth-view="recovery">Esqueci minha senha</button>
                 <button class="auth-back" type="button" data-auth-view="home">← Voltar</button>
             </form>
@@ -37,12 +40,15 @@
                 <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
                 <label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
                 <p class="auth-status" id="auth-signup-status" role="status" aria-live="polite"></p>
+                <button class="auth-text-button" id="auth-resend-confirmation" type="button" hidden>
+                    Reenviar e-mail de confirmação
+                </button>
                 <button class="auth-primary" type="submit">Criar minha conta</button>
                 <button class="auth-back" type="button" data-auth-view="home">← Voltar</button>
             </form>
             <form class="auth-view auth-form" id="auth-recovery-form" hidden>
                 <h2>Recuperar acesso</h2>
-                <p>Informe o e-mail cadastrado. Enviaremos as instruções para redefinir sua senha.</p>
+                <p>Informe o e-mail cadastrado. Enviarei as instruções para redefinir sua senha.</p>
                 <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
                 <p class="auth-status" id="auth-recovery-status" role="status" aria-live="polite"></p>
                 <button class="auth-primary" type="submit">Enviar instruções</button>
@@ -50,27 +56,14 @@
             </form>
         </div>
     </section>
-    <menu class="menu">
-        <ul>
-            <li><a href="../index.html" aria-label="Página inicial">☕︎</a></li>
-            <li><a href="NossaHistoria.html">Nossa História</a></li>
-            <li><a href="NossoViverEmDeus.html" aria-current="page">Nosso Viver em Deus</a></li>
-            <li><a href="SonhosViagens.html">Sonhos e Viagens</a></li>
-            <li><a href="NossoFuturo.html">Nosso Futuro</a></li>
-            <li><a href="MetasProfissionais.html">Metas Profissionais</a></li>
-            <li><a href="MetasPessoais.html">Metas Pessoais</a></li>
-        </ul>
-    </menu>
-
-    <div class="blur-bg" aria-hidden="true"></div>
 
     <div class="viver-layout">
         <aside class="viver-sidebar" id="viver-sidebar" aria-label="Navegação do Nosso Viver em Deus">
             <div class="sidebar-heading">
                 <span class="sidebar-mark" aria-hidden="true">✦</span>
                 <div>
-                    <p class="eyebrow">NOSSO CANTINHO</p>
-                    <h2>Nosso viver<br>em Deus</h2>
+                    <p class="eyebrow"></p>
+                    <h2>Meu viver<br>em Deus</h2>
                 </div>
             </div>
 
