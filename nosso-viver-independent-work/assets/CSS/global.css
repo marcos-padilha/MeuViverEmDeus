@@ -1,0 +1,172 @@
+/* cores */
+:root {
+    ---primary-color: #FFFFFF;
+    ---secondary-color: #EAF4EE;
+    ---tertiary-color: #72a98ba9;
+    ---quaternary-color: #A8CBE0;
+    ---quinary-color: #315b70;
+    ---text-color: black;
+}
+
+/* fontes */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
+
+* {
+    top: 0;
+    left: 0;
+    right:0;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    background-color: var(---quinary-color)
+}
+
+.blur-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background-image:
+    linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.156)),
+    url("../images/confetti-doodles.svg");
+
+    background-position: center ;
+    background-size: auto;
+    background-repeat: repeat-y;
+
+    filter: blur(3px);
+    transform: scale(1);
+    pointer-events: none;
+}
+
+body.tema-rosa .blur-bg {
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.156)),
+        url("../images/confetti-doodles\ \(1\).svg");
+}
+
+body.tema-rosa {
+    ---primary-color: #FFFFFF;
+    ---secondary-color: #FCEBF1;
+    ---tertiary-color: #E8A9C0;
+    ---quaternary-color: #F2C6D5;
+    ---quinary-color: #A64D70;
+    ---text-color: white;
+}
+
+.menu {
+    font-family: 'Cormorant Garamond', Sans-serif;
+    font-size: 90%;
+    height: 10vh;
+    background-color: var(---quinary-color);
+    margin: 0 auto;
+    position: fixed;
+    width: 100vw;
+    z-index: 100;
+}
+
+.menu ul {
+    justify-content: center;
+    margin-top: 4vh;
+    list-style: none;
+    display: flex;
+}
+
+.menu ul a {
+    color: var(---secondary-color);
+    margin: 3vw;
+    padding: 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all ease-in-out 0.333s;
+}
+
+.menu ul a:hover {
+    background-color: rgba(0, 0, 0, 0.5);
+    color: var(---secondary-color);
+    padding: 10px;
+    border-radius: 10px;
+    margin: 3vw;
+}
+
+/* MENU - TEMA ROSA */
+body.tema-rosa .menu {
+    background-color: var(---quinary-color);
+    color: var(---secondary-color);
+}
+
+body.tema-rosa .menu a {
+    color: var(---secondary-color);
+}
+
+body.tema-rosa .menu a:hover {
+    color: var(---tertiary-color);
+}
+
+/* TABLETS */
+@media screen and (max-width: 1024px) {
+    .menu {
+        height: auto;
+        min-height: 10vh;
+        padding: 15px 10px;
+    }
+
+    .menu ul {
+        margin-top: 1vh;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .menu ul a {
+        margin: 0;
+        padding: 8px;
+        font-size: 1rem;
+    }
+
+    .menu ul a:hover {
+        margin: 0;
+    }
+}
+
+/* CELULARES */
+@media screen and (max-width: 767px) {
+    .menu {
+        border-bottom: 1.3px solid var(---secondary-color);
+        height: auto;
+        min-height: 0;
+        padding: 12px 0;
+    }
+
+    .menu ul {
+        margin: 0;
+        padding: 0 10px;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        gap: 5px;
+        scrollbar-width: thin;
+    }
+
+    .menu ul li {
+        flex: 0 0 auto;
+    }
+
+    .menu ul a {
+        display: block;
+        margin: 0;
+        padding: 8px 10px;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .menu ul a:hover {
+        margin: 0;
+    }
+}

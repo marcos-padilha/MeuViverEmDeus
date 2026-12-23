@@ -1,0 +1,4516 @@
+
+/* ==========================================
+   NOSSO VIVER EM DEUS
+   FASE 1 — IDENTIDADE VISUAL
+========================================== */
+
+.viver-page {
+    min-height: 100vh;
+}
+
+/* Área geral: respeita o menu global */
+.viver-layout {
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 24px;
+
+    width: calc(100% - 64px);
+    max-width: 1700px;
+    margin: 0 auto;
+
+    /* O menu global permanece intacto */
+    padding-top: 116px;
+    padding-bottom: 35px;
+
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   SIDEBAR
+========================================== */
+
+.viver-sidebar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 650px;
+    padding: 28px 20px;
+
+    border-radius: 22px;
+    background: rgba(239, 244, 245, 0.83);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow: 0 12px 35px rgba(13, 39, 51, 0.12);
+    box-sizing: border-box;
+}
+
+.sidebar-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.sidebar-mark {
+    color: #557f91;
+    font-size: 23px;
+    margin-top: 3px;
+}
+
+.eyebrow {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #64808a;
+    margin: 0 0 8px;
+}
+
+.sidebar-heading h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    line-height: 1.02;
+    font-weight: 700;
+    color: #263f4a;
+    margin: 0;
+}
+
+.sidebar-label {
+    margin: 27px 0 12px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    color: #71858c;
+}
+
+/* Navegação lateral */
+
+.section-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.section-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 13px;
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    background: transparent;
+    color: #334b55;
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.section-link:hover {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: translateX(3px);
+}
+
+.section-link.active {
+    background: #ffffff;
+    color: #315b70;
+    border-color: rgba(49, 91, 112, 0.12);
+    box-shadow: 0 4px 13px rgba(36, 68, 82, 0.08);
+    font-weight: 800;
+}
+
+.nav-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 23px;
+    font-size: 17px;
+    color: #648797;
+}
+
+.sidebar-note {
+    margin-top: auto;
+    padding-top: 35px;
+    color: #58717b;
+}
+
+.sidebar-note > span {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.sidebar-note p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    line-height: 1.3;
+    margin: 0;
+}
+
+/* ==========================================
+   PÁGINA INTERNA
+========================================== */
+
+.viver-main {
+    min-width: 0;
+    min-height: 650px;
+
+    padding: 38px 42px 25px;
+
+    border-radius: 24px;
+    background: rgba(241, 246, 247, 0.89);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow: 0 15px 45px rgba(13, 39, 51, 0.15);
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   INÍCIO
+========================================== */
+
+.welcome-block {
+    margin-bottom: 25px;
+}
+
+.welcome-block h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 51px);
+    line-height: 1.05;
+    color: #294956;
+    margin: 0 0 10px;
+}
+
+.welcome-block h1 span {
+    color: #789eaa;
+}
+
+.welcome-description {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #647b83;
+    margin: 0;
+}
+
+/* Versículo principal */
+
+.scripture-banner {
+    position: relative;
+    overflow: hidden;
+
+    padding: 27px 30px;
+    margin-bottom: 34px;
+
+    border-radius: 17px;
+    background: linear-gradient(120deg, #315b70, #47798a);
+
+    color: #ffffff;
+    box-shadow: 0 9px 22px rgba(39, 78, 94, 0.16);
+}
+
+.scripture-decoration {
+    position: absolute;
+    top: 10px;
+    right: 22px;
+    font-size: 55px;
+    color: rgba(255, 255, 255, 0.13);
+}
+
+.scripture-label {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: #d4e5e9;
+    margin: 0 0 12px;
+}
+
+.scripture-banner blockquote {
+    position: relative;
+    z-index: 1;
+
+    max-width: 750px;
+    margin: 0;
+
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.35;
+    color: #ffffff;
+}
+
+.scripture-reference {
+    margin: 12px 0 0;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #d4e5e9;
+}
+
+/* Títulos das áreas */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.section-heading h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    color: #294956;
+    margin: 0;
+}
+
+.section-heading-note {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    color: #7b9097;
+    margin: 0 0 5px;
+}
+
+/* ==========================================
+   CARDS DE NAVEGAÇÃO
+========================================== */
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.feature-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    min-width: 0;
+    min-height: 155px;
+    padding: 20px;
+
+    border: 1px solid rgba(87, 124, 139, 0.12);
+    border-radius: 16px;
+
+    background: rgba(255, 255, 255, 0.78);
+    color: #36515c;
+
+    text-align: left;
+    cursor: pointer;
+
+    box-shadow: 0 5px 16px rgba(37, 69, 82, 0.045);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    background: #ffffff;
+    box-shadow: 0 11px 24px rgba(37, 69, 82, 0.10);
+}
+
+.feature-icon {
+    display: grid;
+    place-items: center;
+
+    width: 37px;
+    height: 37px;
+    margin-bottom: 13px;
+
+    border-radius: 11px;
+    background: #e8f0f2;
+
+    color: #477486;
+    font-size: 19px;
+}
+
+.feature-title {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #315363;
+    margin-bottom: 6px;
+}
+
+.feature-description {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #778b92;
+    padding-right: 8px;
+}
+
+.feature-arrow {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    color: #83a2ac;
+    font-size: 17px;
+}
+
+/* Variações discretas dos cards */
+
+.feature-card-podcast .feature-icon {
+    background: #edf0f7;
+    color: #697a9a;
+}
+
+.feature-card-bible .feature-icon {
+    background: #e8f1ed;
+    color: #5d8874;
+}
+
+.feature-card-connections .feature-icon {
+    background: #f0edf5;
+    color: #89739d;
+}
+
+.feature-card-studies .feature-icon {
+    background: #f4efe7;
+    color: #a1845d;
+}
+
+.feature-card-sharing .feature-icon {
+    background: #f4ebed;
+    color: #a57682;
+}
+
+.feature-card-prayer .feature-icon {
+    background: #eaf0f4;
+    color: #66889c;
+}
+
+/* ==========================================
+   CARDS INFERIORES
+========================================== */
+
+.home-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.daily-verse-card,
+.reflection-card {
+    min-width: 0;
+    padding: 23px;
+
+    border-radius: 16px;
+    border: 1px solid rgba(87, 124, 139, 0.12);
+
+    background: rgba(255, 255, 255, 0.73);
+    box-sizing: border-box;
+}
+
+.card-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #7698a4;
+}
+
+.card-topline > span:last-child {
+    font-size: 17px;
+}
+
+.daily-verse-card h2,
+.reflection-card h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    line-height: 1.15;
+    color: #315363;
+    margin: 12px 0;
+}
+
+.daily-verse-card blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    line-height: 1.35;
+    color: #536e79;
+    margin: 0;
+}
+
+.daily-verse-reference {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    color: #7896a0;
+    margin: 8px 0 13px;
+}
+
+.muted-note {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #83949a;
+    margin: 0 0 15px;
+}
+
+.text-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 14px;
+
+    border: 1px solid rgba(49, 91, 112, 0.17);
+    border-radius: 9px;
+
+    background: #eaf1f3;
+    color: #315b70;
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.text-action:hover {
+    background: #315b70;
+    color: #ffffff;
+}
+
+.reflection-symbol {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 35px;
+    line-height: 1;
+    color: #8caab2;
+    margin-bottom: 8px;
+}
+
+.reflection-card > p:not(.eyebrow) {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #71858d;
+}
+
+.reflection-signature {
+    display: block;
+    margin-top: 15px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: #527887;
+}
+
+/* ==========================================
+   OUTRAS SEÇÕES
+========================================== */
+
+.content-section {
+    animation: viverAppear 0.25s ease;
+}
+
+.content-section[hidden] {
+    display: none !important;
+}
+
+.placeholder-section {
+    min-height: 450px;
+    padding: 15px 0;
+}
+
+.placeholder-section h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 43px;
+    color: #294956;
+    margin: 0 0 12px;
+}
+
+.placeholder-section > p:not(.eyebrow) {
+    max-width: 700px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #71858d;
+}
+
+.coming-soon-note {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+
+    max-width: 650px;
+    margin-top: 35px;
+    padding: 22px;
+
+    border: 1px solid rgba(87, 124, 139, 0.13);
+    border-radius: 15px;
+
+    background: rgba(255, 255, 255, 0.76);
+}
+
+.coming-soon-note > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 43px;
+    height: 43px;
+
+    border-radius: 12px;
+    background: #e8f0f2;
+    color: #527c8c;
+    font-size: 22px;
+}
+
+.coming-soon-note strong {
+    display: block;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    color: #365562;
+}
+
+.coming-soon-note small {
+    display: block;
+    margin-top: 5px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    color: #82949a;
+}
+
+@keyframes viverAppear {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   RODAPÉ
+========================================== */
+
+.viver-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 35px;
+    padding-top: 17px;
+
+    border-top: 1px solid rgba(87, 124, 139, 0.15);
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    color: #8a9ba0;
+}
+
+
+/* =========================================
+   BIBLIOTECA BÍBLICA
+========================================= */
+
+.bible-section {
+    width: 100%;
+}
+
+.bible-heading {
+    margin-bottom: 38px;
+}
+
+.bible-heading h1 {
+    margin: 8px 0 12px;
+}
+
+.bible-heading > p:last-child {
+    max-width: 650px;
+    line-height: 1.7;
+}
+
+.bible-version-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 28px;
+    padding: 16px 20px;
+    border-left: 3px solid var(--accent-color, #a58b64);
+    background: rgba(165, 139, 100, 0.07);
+}
+
+.bible-version-label span {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    opacity: 0.65;
+}
+
+.bible-version-label strong {
+    font-weight: 600;
+}
+
+.bible-navigation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.bible-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.bible-selector label {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.bible-selector select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+    border-radius: 8px;
+    background: var(--surface-color, #fff);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.bible-selector select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.bible-status {
+    padding: 18px;
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.bible-reading {
+    margin-top: 30px;
+    padding: clamp(22px, 4vw, 42px);
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+    border-radius: 12px;
+    background: var(--surface-color, #fff);
+}
+
+.bible-reading-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+}
+
+.bible-reading-header h2 {
+    margin: 8px 0 0;
+    font-family: var(--font-heading, Georgia, serif);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 500;
+}
+
+.bible-reading-version {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(165, 139, 100, 0.12);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.bible-passage-content {
+    padding: 30px 0;
+    font-family: var(--font-reading, Georgia, serif);
+    font-size: 1.12rem;
+    line-height: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bible-reading-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+}
+
+.bible-reading-navigation button {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.15));
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.bible-reading-navigation button:hover:not(:disabled) {
+    background: rgba(165, 139, 100, 0.1);
+}
+
+.bible-reading-navigation button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.bible-copyright {
+    margin: 24px 0 0;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    opacity: 0.55;
+}
+
+@media (max-width: 600px) {
+    .bible-navigation {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .bible-reading {
+        padding: 20px 16px;
+    }
+
+    .bible-passage-content {
+        font-size: 1.03rem;
+        line-height: 1.9;
+    }
+
+    .bible-reading-navigation button {
+        padding: 0 12px;
+        font-size: 0.82rem;
+    }
+}
+
+
+/* YouVersion — apresentação oficial da leitura */
+
+.bible-passage-content[data-slot="yv-bible-renderer"] {
+    --yv-reader-font-family: Georgia, "Times New Roman", serif;
+    --yv-reader-font-size: 19px;
+    --yv-reader-line-height: 1.85;
+    --yv-reader-max-width: 75ch;
+
+    width: 100%;
+    margin: 0 auto;
+    overflow-wrap: anywhere;
+}
+
+.bible-passage-content[data-slot="yv-bible-renderer"] .yv-v {
+    line-height: inherit;
+}
+
+.bible-passage-content[data-slot="yv-bible-renderer"] .yv-vlbl {
+    display: inline;
+    margin-right: 4px;
+    font-family: Arial, sans-serif;
+    font-size: 0.7em;
+    font-weight: 700;
+    opacity: 0.65;
+    vertical-align: super;
+}
+
+.bible-copyright {
+    margin-top: 24px;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+    .bible-passage-content[data-slot="yv-bible-renderer"] {
+        --yv-reader-font-size: 17px;
+        --yv-reader-line-height: 1.8;
+    }
+}
+
+
+/* ==========================================
+   MENU MOBILE
+========================================== */
+
+.mobile-header {
+    display: none;
+}
+
+.mobile-sidebar-backdrop {
+    display: none;
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 1150px) {
+    .viver-layout {
+        grid-template-columns: 235px minmax(0, 1fr);
+        gap: 18px;
+        width: calc(100% - 40px);
+    }
+
+    .viver-main {
+        padding: 30px 25px 22px;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .viver-layout {
+        display: block;
+        width: calc(100% - 28px);
+        padding-top: 105px;
+    }
+
+    .viver-sidebar {
+        position: fixed;
+        top: 48px;
+        left: 0;
+        z-index: 1001;
+
+        width: min(300px, 85vw);
+        height: calc(100dvh - 48px);
+        overflow-y: auto;
+        border-radius: 0 20px 20px 0;
+
+        transform: translateX(-105%);
+        transition: transform 0.3s ease;
+    }
+
+    .viver-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .viver-main {
+        min-height: 600px;
+        padding: 23px 18px;
+        border-radius: 19px;
+    }
+
+    .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+
+        margin-bottom: 22px;
+
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        color: #315b70;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+
+        width: 39px;
+        height: 39px;
+        padding: 9px;
+
+        border: 1px solid rgba(49, 91, 112, 0.14);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+    }
+
+    .mobile-menu-toggle span {
+        display: block;
+        width: 19px;
+        height: 2px;
+        border-radius: 3px;
+        background: #315b70;
+    }
+
+    .mobile-header-mark {
+        color: #789eaa;
+        font-size: 20px;
+    }
+
+    .mobile-sidebar-backdrop.active {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(20, 39, 47, 0.4);
+    }
+
+    .home-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .viver-footer {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .viver-layout {
+        width: calc(100% - 20px);
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card {
+        min-height: 135px;
+    }
+
+    .scripture-banner {
+        padding: 23px 20px;
+    }
+
+    .welcome-block h1 {
+        font-size: 36px;
+    }
+
+    .placeholder-section h1 {
+        font-size: 36px;
+    }
+}
+
+
+/* ==========================================
+   PODCASTS — FASE 2
+========================================== */
+
+.podcast-intro {
+    max-width: 700px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #71858d;
+    margin-bottom: 28px;
+}
+
+.podcast-feature-label {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: #7898a3;
+}
+
+.podcast-feature-info h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    line-height: 1.1;
+    color: #315363;
+    margin: 12px 0;
+}
+
+.podcast-feature-info p {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #71858d;
+}
+
+.spotify-external-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 12px;
+    padding: 11px 17px;
+
+    border-radius: 10px;
+    background: #1DB954;
+    color: #ffffff;
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.spotify-external-link:hover {
+    background: #169c46;
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================
+   PODCASTS — FASE 2
+========================================== */
+
+.podcast-intro {
+    max-width: 700px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #71858d;
+    margin-bottom: 28px;
+}
+
+/* Episódio e player em coluna */
+
+.podcast-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 28px;
+
+    box-sizing: border-box;
+    border-radius: 19px;
+
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(87, 124, 139, 0.13);
+    box-shadow: 0 7px 22px rgba(37, 69, 82, 0.06);
+}
+
+/* Informações do episódio */
+
+.podcast-feature-info {
+    width: 100%;
+    min-width: 0;
+}
+
+.podcast-feature-label {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: #7898a3;
+}
+
+.podcast-feature-info h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    line-height: 1.1;
+    color: #315363;
+    margin: 12px 0;
+}
+
+.podcast-feature-info p {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #71858d;
+}
+
+/* Capa do episódio */
+
+.podcast-episode-cover {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 1 / 1;
+    margin-top: 18px;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.podcast-episode-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Link externo */
+
+.spotify-external-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 12px;
+    padding: 11px 17px;
+
+    border-radius: 10px;
+    background: #1DB954;
+    color: #ffffff;
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.spotify-external-link:hover {
+    background: #169c46;
+    transform: translateY(-2px);
+}
+
+/* Player Spotify */
+
+.spotify-player-container {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    box-sizing: border-box;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.spotify-player-container iframe {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 352px;
+
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 13px;
+}
+
+
+/* ========================================
+   ROLETA DE EPISÓDIOS
+======================================== */
+
+.podcast-roulette {
+    margin-top: 48px;
+    padding: 32px;
+    border: 1px solid var(--border-color, #e5e0d8);
+    border-radius: 20px;
+    background: var(--surface-color, #faf9f6);
+}
+
+.podcast-roulette-header {
+    max-width: 600px;
+    margin-bottom: 28px;
+}
+
+.podcast-roulette-header h2 {
+    margin: 10px 0;
+    font-size: 1.7rem;
+}
+
+.podcast-roulette-header p {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--text-secondary, #777);
+}
+
+.podcast-roulette-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+.podcast-roulette-display {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 620px;
+    min-height: 180px;
+    padding: 28px;
+    text-align: center;
+    border: 1px dashed var(--border-color, #d8d1c7);
+    border-radius: 16px;
+    background: var(--background-color, #fff);
+}
+
+.podcast-roulette-display > span {
+    color: var(--text-secondary, #888);
+    font-size: 0.95rem;
+}
+
+.podcast-roulette-button {
+    padding: 13px 28px;
+    border: none;
+    border-radius: 30px;
+    background: var(--primary-color, #78634f);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.podcast-roulette-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.podcast-roulette-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.podcast-roulette-result {
+    width: 100%;
+    max-width: 620px;
+    text-align: center;
+}
+
+.podcast-roulette-result h3 {
+    margin: 0 0 10px;
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.podcast-roulette-result p {
+    margin: 7px 0;
+    color: var(--text-secondary, #777);
+    line-height: 1.6;
+}
+
+
+/* Responsividade */
+
+@media (max-width: 760px) {
+    .podcast-feature {
+        width: 100%;
+        padding: 20px;
+        gap: 22px;
+    }
+
+    .podcast-feature-info h2 {
+        font-size: 29px;
+    }
+
+    .podcast-episode-cover {
+        max-width: 180px;
+    }
+
+    .spotify-player-container {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .spotify-player-container iframe {
+        width: 100%;
+        height: 352px;
+    }
+}
+
+
+/* ==========================================
+   PODCAST — ATALHOS NEXT STEPS
+========================================== */
+
+.podcast-next-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.podcast-next-steps > div {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    min-width: 0;
+    padding: 22px;
+
+    border: 1px solid rgba(87, 124, 139, 0.15);
+    border-radius: 17px;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.92),
+        rgba(232, 241, 243, 0.82)
+    );
+
+    box-shadow: 0 6px 18px rgba(37, 69, 82, 0.055);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.podcast-next-steps > div:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 24px rgba(37, 69, 82, 0.10);
+}
+
+.podcast-next-steps > div > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    height: 46px;
+
+    border-radius: 14px;
+    background: #e2edf0;
+    color: #527c8c;
+
+    font-size: 22px;
+}
+
+.podcast-next-steps strong {
+    display: block;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: #365562;
+    margin-bottom: 5px;
+}
+
+.podcast-next-steps small {
+    display: block;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #82949a;
+}
+
+/* Animação da roleta */
+
+.podcast-roulette-result h3 {
+    animation: rouletteReveal 0.25s ease;
+}
+
+.podcast-roulette-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+@keyframes rouletteReveal {
+    from {
+        opacity: 0.4;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Capa e link do episódio sorteado */
+
+.podcast-roulette-cover {
+    display: block;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 22px;
+    border-radius: 14px;
+    object-fit: cover;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.10);
+}
+
+.podcast-roulette-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--primary-color, #78634f);
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.podcast-roulette-link:hover {
+    opacity: 0.7;
+    text-decoration: underline;
+}
+
+/* ==========================================
+   FASE 4 — CADERNOS DE ESTUDO
+========================================== */
+
+.studies-section {
+    width: 100%;
+}
+
+.studies-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 35px;
+}
+
+.studies-heading h1 {
+    margin: 8px 0 12px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 46px);
+    color: #294956;
+}
+
+.studies-intro {
+    max-width: 620px;
+    margin: 0;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #71858d;
+}
+
+.studies-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 17px;
+    border: 1px solid rgba(49, 91, 112, 0.15);
+    border-radius: 10px;
+    background: #315b70;
+    color: #fff;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.studies-primary-button:hover {
+    background: #24495d;
+    transform: translateY(-2px);
+}
+
+.studies-primary-button span {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.studies-status {
+    margin: 20px 0;
+    padding: 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.65);
+    color: #647b83;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+}
+
+.studies-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    padding: 35px 20px;
+    border: 1px dashed rgba(87, 124, 139, 0.3);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.38);
+    text-align: center;
+}
+
+.studies-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 17px;
+    border-radius: 17px;
+    background: #e8f0f2;
+    color: #648797;
+    font-size: 27px;
+}
+
+.studies-empty h2 {
+    margin: 0 0 8px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    color: #315363;
+}
+
+.studies-empty p {
+    max-width: 420px;
+    margin: 0 0 20px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #778b92;
+}
+
+.studies-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+/* ==========================================
+   FASE 4 — CARDS DOS CADERNOS
+========================================== */
+
+.study-notebook-card {
+    position: relative;
+    min-width: 0;
+    min-height: 190px;
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 8px 24px rgba(35, 68, 80, 0.06);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.study-notebook-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 13px 30px rgba(35, 68, 80, 0.1);
+}
+
+.study-notebook-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.study-notebook-card-icon {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    margin-bottom: 20px;
+    border-radius: 13px;
+    background: #e8f0f2;
+    color: #557f91;
+    font-size: 22px;
+}
+
+.study-notebook-card-title {
+    margin: 0 0 8px;
+    color: #315363;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    line-height: 1.15;
+}
+
+.study-notebook-card-description {
+    margin: 0;
+    color: #778b92;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.studies-primary-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+
+/* ==========================================
+   FORMULÁRIO — MODAL DE CADERNOS
+========================================== */
+
+.study-modal {
+    width: min(520px, calc(100% - 32px));
+    max-width: 520px;
+    max-height: min(90dvh, 720px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 20px;
+    background: #fbfcfa;
+    color: #315363;
+    box-shadow: 0 24px 80px rgba(25, 48, 58, 0.22);
+}
+
+.study-modal::backdrop {
+    background: rgba(24, 43, 50, 0.48);
+    backdrop-filter: blur(4px);
+}
+
+.study-modal-container {
+    max-height: min(90dvh, 720px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.study-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 30px 30px 24px;
+    border-bottom: 1px solid rgba(81, 115, 127, 0.12);
+}
+
+.study-modal-header h2 {
+    margin: 8px 0 9px;
+    color: #294956;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    line-height: 1.1;
+}
+
+.study-modal-description {
+    max-width: 370px;
+    margin: 0;
+    color: #788b91;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.study-modal-close {
+    display: grid;
+    flex: 0 0 38px;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 11px;
+    background: #edf2f2;
+    color: #55717b;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.study-modal-close:hover {
+    background: #e1e9e9;
+}
+
+.study-notebook-form {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+    padding: 27px 30px 30px;
+}
+
+.study-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.study-form-field label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #3c5b66;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.study-form-field label > span:first-child:not(.study-field-optional) {
+    color: #a46f69;
+}
+
+.study-field-optional {
+    color: #98a7aa;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.study-form-field input,
+.study-form-field textarea,
+.study-form-field select {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 14px;
+    border: 1px solid #dce5e5;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    color: #34535e;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.study-form-field input {
+    min-height: 47px;
+}
+
+.study-form-field textarea {
+    min-height: 112px;
+    resize: vertical;
+}
+
+.study-form-field input::placeholder,
+.study-form-field textarea::placeholder {
+    color: #a8b5b8;
+}
+
+.study-form-field input:focus,
+.study-form-field textarea:focus,
+.study-form-field select:focus {
+    border-color: #7c9eaa;
+    box-shadow: 0 0 0 3px rgba(91, 137, 153, 0.12);
+}
+
+.study-form-field small {
+    color: #91a0a4;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.study-form-status {
+    margin: -8px 0 0;
+    color: #9a625b;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.study-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.study-secondary-button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #dce5e5;
+    border-radius: 10px;
+    background: transparent;
+    color: #637b83;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.study-secondary-button:hover {
+    background: #edf2f2;
+}
+
+.study-modal-actions button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+/* ==========================================
+   FASE 4 — CABEÇALHO INTERNO DO CADERNO
+========================================== */
+
+.study-notebook-detail {
+    width: 100%;
+    min-width: 0;
+    animation: viverAppear 0.25s ease;
+}
+
+.study-detail-navigation {
+    margin-bottom: 25px;
+}
+
+.study-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    border: 1px solid rgba(87, 124, 139, 0.2);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.55);
+    color: #55717b;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.study-back-button:hover {
+    background: rgba(255, 255, 255, 0.9);
+    color: #315363;
+}
+
+.study-detail-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.study-detail-header > div {
+    min-width: 0;
+}
+
+.study-detail-header h2,
+#study-detail-title {
+    margin: 8px 0 6px;
+    color: #294956;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(30px, 3vw, 39px);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+#study-detail-description {
+    max-width: 650px;
+    margin: 0;
+    color: #778b92;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.study-detail-header > button {
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   NOVO ESTUDO — FORMULÁRIO E ELEMENTOS
+========================================== */
+
+/* Estrutura geral do formulário */
+.study-note-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 27px 30px 30px;
+}
+
+/* Campos e seções */
+.study-note-form .study-form-field,
+.study-note-form .study-note-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.study-note-form label,
+.study-note-form .study-section-title {
+    color: #3c5b66;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* Campo de título */
+#study-note-title {
+    width: 100%;
+    min-height: 50px;
+    padding: 13px 14px;
+    border: 1px solid #dce5e5;
+    border-radius: 11px;
+    background: #fff;
+    color: #34535e;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+}
+
+#study-note-title:focus {
+    border-color: #7c9eaa;
+    box-shadow: 0 0 0 3px rgba(91, 137, 153, 0.12);
+}
+
+/* Tipo de estudo */
+.study-type-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.study-type-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px;
+    border: 1px solid #dce5e5;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+}
+
+.study-type-option:has(input:checked) {
+    border-color: #789ba8;
+    background: #edf3f3;
+}
+
+.study-type-option input {
+    flex-shrink: 0;
+    margin-top: 3px;
+    accent-color: #527c8c;
+}
+
+.study-type-option span {
+    color: #52707b;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Cadernos relacionados */
+#study-note-notebooks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.study-notebook-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #dce5e5;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.study-notebook-checkbox:has(input:checked) {
+    border-color: #789ba8;
+    background: #edf3f3;
+}
+
+.study-notebook-checkbox input {
+    flex-shrink: 0;
+    accent-color: #527c8c;
+}
+
+.study-notebook-checkbox span {
+    min-width: 0;
+    color: #496773;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Lista de referências */
+#study-reference-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.study-reference-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #dce5e5;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.study-reference-card h4 {
+    margin: 0;
+    color: #456572;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.study-reference-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.study-reference-fields > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.study-reference-fields label {
+    color: #71868c;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.study-reference-fields select,
+.study-reference-fields input {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 9px 11px;
+    border: 1px solid #dce5e5;
+    border-radius: 9px;
+    background: #fff;
+    color: #34535e;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+}
+
+.study-reference-fields select:focus,
+.study-reference-fields input:focus {
+    border-color: #7c9eaa;
+    box-shadow: 0 0 0 3px rgba(91, 137, 153, 0.1);
+}
+
+/* Botão adicionar referência */
+#study-add-reference {
+    align-self: flex-start;
+    min-height: 40px;
+    padding: 0 15px;
+    border: 1px solid #d5e1e3;
+    border-radius: 9px;
+    background: #edf3f3;
+    color: #527482;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#study-add-reference:hover {
+    background: #e1ebed;
+}
+
+/* Editores de texto */
+.study-rich-editor {
+    width: 100%;
+    min-height: 125px;
+    padding: 15px;
+    border: 1px solid #dce5e5;
+    border-radius: 11px;
+    background: #fff;
+    color: #405e68;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+    outline: none;
+    overflow-wrap: anywhere;
+}
+
+.study-rich-editor:focus {
+    border-color: #7c9eaa;
+    box-shadow: 0 0 0 3px rgba(91, 137, 153, 0.1);
+}
+
+.study-rich-editor:empty::before {
+    content: attr(data-placeholder);
+    color: #a8b5b8;
+    pointer-events: none;
+}
+
+.study-rich-editor p {
+    margin: 0 0 10px;
+}
+
+.study-rich-editor ul,
+.study-rich-editor ol {
+    padding-left: 22px;
+}
+
+/* Status e ações */
+#study-note-form-status {
+    margin: 0;
+    color: #9a625b;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#study-note-submit {
+    min-height: 45px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #527c8c;
+    color: #fff;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#study-note-submit:hover {
+    background: #3f6878;
+}
+
+#study-note-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* ==========================================
+   RESPONSIVIDADE — FORMULÁRIO DE ESTUDO
+========================================== */
+
+@media (max-width: 600px) {
+    .study-note-form {
+        gap: 21px;
+        padding: 23px 22px 25px;
+    }
+
+    .study-type-options,
+    #study-note-notebooks {
+        grid-template-columns: 1fr;
+    }
+
+    .study-reference-card {
+        padding: 15px;
+    }
+
+    .study-reference-fields {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .study-rich-editor {
+        min-height: 115px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .study-note-form {
+        padding-right: 17px;
+        padding-left: 17px;
+    }
+
+    .study-reference-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================
+   CORREÇÃO — CADERNOS RELACIONADOS
+========================================== */
+
+#study-note-notebooks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin-top: 4px;
+}
+
+#study-note-notebooks .study-notebook-checkbox {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: center;
+    justify-content: start;
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 66px;
+    padding: 15px 16px;
+
+    border: 1px solid #dce5e5;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Checkbox */
+#study-note-notebooks .study-notebook-checkbox input[type="radio"] {
+    display: block;
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+
+    accent-color: #527c8c;
+    cursor: pointer;
+}
+
+/* Nome do caderno */
+#study-note-notebooks .study-notebook-checkbox span {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
+    color: #496773;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: left;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+/* Cartão selecionado */
+#study-note-notebooks .study-notebook-checkbox:has(input:checked) {
+    border-color: #789ba8;
+    background: #edf3f3;
+    box-shadow: 0 0 0 2px rgba(91, 137, 153, 0.08);
+}
+
+/* Interação */
+#study-note-notebooks .study-notebook-checkbox:hover {
+    border-color: #9bb5bd;
+    background: #f3f7f6;
+}
+
+
+/* ==========================================
+   BOTÃO CANCELAR — NOVO ESTUDO
+========================================== */
+
+.study-note-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.study-cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 46px;
+    padding: 0 20px;
+
+    border: 1px solid #dce5e5;
+    border-radius: 10px;
+
+    background: #f5f7f5;
+    color: #637b83;
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.study-cancel-button:hover {
+    border-color: #c5d5d8;
+    background: #eaf0ef;
+    color: #405f6b;
+}
+
+.study-cancel-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   BOTÃO REMOVER — REFERÊNCIAS BÍBLICAS
+========================================== */
+
+.study-reference-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+
+.study-reference-card-header strong {
+    color: #3c5b66;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.study-reference-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 12px;
+
+    border: 1px solid #ead6d2;
+    border-radius: 8px;
+
+    background: #fbf1ef;
+    color: #a66d65;
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.study-reference-remove:hover {
+    border-color: #d9b8b1;
+    background: #f5e4e0;
+    color: #8f514a;
+}
+
+.study-reference-remove:active {
+    transform: scale(0.97);
+}
+
+.study-reference-remove:focus-visible,
+.study-cancel-button:focus-visible {
+    outline: 3px solid rgba(91, 137, 153, 0.25);
+    outline-offset: 3px;
+}
+
+.study-reference-remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   LISTA DE ESTUDOS — CARTÕES
+========================================== */
+
+#study-notes-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    margin-top: 22px;
+}
+
+/* Cartão individual */
+.study-note-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 175px;
+    padding: 23px;
+    overflow: hidden;
+
+    border: 1px solid #dce5e3;
+    border-radius: 15px;
+    background: #fffefa;
+
+    box-shadow: 0 3px 12px rgba(48, 75, 79, 0.04);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.study-note-card:hover {
+    transform: translateY(-3px);
+    border-color: #b8cccb;
+    box-shadow: 0 8px 22px rgba(48, 75, 79, 0.09);
+}
+
+/* Conteúdo */
+.study-note-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+
+/* Título */
+.study-note-card-title {
+    margin: 0;
+    color: #304e59;
+
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+}
+
+/* Tipo do estudo */
+.study-note-card-type {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+
+    padding: 6px 11px;
+    border-radius: 20px;
+
+    background: #eaf1ef;
+    color: #587a7d;
+
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+}
+
+/* Data de atualização */
+.study-note-card-date {
+    margin: auto 0 0;
+    padding-top: 12px;
+
+    color: #89999a;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Separação visual */
+.study-note-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 4px;
+    height: 100%;
+
+    background: #8ba9a5;
+    opacity: 0.8;
+}
+
+/* Estado vazio */
+#study-notes-empty {
+    margin-top: 22px;
+}
+
+/* Responsividade */
+@media (max-width: 700px) {
+    #study-notes-list {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .study-note-card {
+        min-height: 145px;
+        padding: 20px;
+    }
+
+    .study-note-card-title {
+        font-size: 23px;
+    }
+}
+
+
+/* ==========================================
+   VISUALIZAÇÃO COMPLETA DO ESTUDO
+========================================== */
+
+.study-view-modal {
+        margin: 2dvh auto;
+
+    width: min(850px, calc(100% - 30px));
+    max-width: 850px;
+    max-height: 90vh;
+    padding: 0;
+    overflow: auto;
+
+    border: 1px solid #dce5e3;
+    border-radius: 18px;
+    background: #fffefa;
+    color: #405e68;
+
+    box-shadow: 0 20px 70px rgba(30, 55, 60, 0.2);
+}
+
+.study-view-modal::backdrop {
+    background: rgba(30, 48, 52, 0.55);
+    backdrop-filter: blur(4px);
+}
+
+.study-view-panel {
+    padding: 35px;
+}
+
+.study-view-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e5eae7;
+}
+
+.study-view-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    color: #789397;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.study-view-header h2 {
+    margin: 0 0 12px;
+    color: #304e59;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.study-view-close {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 10px;
+    background: #edf2f0;
+    color: #52717a;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.study-view-close:hover {
+    background: #dfe9e6;
+}
+
+.study-view-references {
+    margin-top: 25px;
+}
+
+.study-view-references h3,
+.study-view-section h3 {
+    margin: 0 0 14px;
+    color: #42616b;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+}
+
+.study-view-reference-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.study-view-reference-list li {
+    padding: 9px 13px;
+    border: 1px solid #dce8e3;
+    border-radius: 9px;
+    background: #edf4f0;
+    color: #55766f;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.study-view-content {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.study-view-section {
+    padding: 22px;
+    border: 1px solid #e4e9e5;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.study-view-rich-text {
+    color: #526a70;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.study-view-rich-text p {
+    margin: 0 0 12px;
+}
+
+.study-view-rich-text ul,
+.study-view-rich-text ol {
+    padding-left: 22px;
+}
+
+.study-view-rich-text blockquote {
+    margin: 15px 0;
+    padding: 12px 18px;
+    border-left: 3px solid #91aaa3;
+    background: #f3f6f3;
+}
+
+.study-view-empty,
+.study-view-status {
+    color: #87999a;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   ESTADO DA LISTA DE ESTUDOS
+   Garante que vazio e lista não apareçam juntos
+========================================== */
+
+#study-notes-empty[hidden],
+#study-notes-list[hidden],
+#study-notes-status[hidden] {
+    display: none !important;
+}
+
+#study-notes-list:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    margin-top: 22px;
+}
+
+#study-notes-empty:not([hidden]) {
+    display: flex;
+}
+
+
+/* ==========================================
+   ESTADO DA LISTA DE CADERNOS
+========================================== */
+
+/* O atributo hidden sempre deve ser respeitado */
+#study-notebooks-empty[hidden],
+#study-notebooks-grid[hidden],
+#study-notebooks-status[hidden] {
+    display: none !important;
+}
+
+/* Cadernos existentes */
+#study-notebooks-grid:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Mensagem de lista vazia */
+#study-notebooks-empty:not([hidden]) {
+    display: flex;
+}
+
+
+/* Ações de cadernos e estudos */
+.study-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.study-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 7px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.study-action-edit {
+    border-color: #d5e2df;
+    background: #edf4f1;
+    color: #52766f;
+}
+
+.study-action-edit:hover {
+    background: #e1ede8;
+}
+
+.study-action-delete {
+    border-color: #ead6d2;
+    background: #fbf1ef;
+    color: #a66d65;
+}
+
+.study-action-delete:hover {
+    background: #f5e4e0;
+    color: #8f514a;
+}
+
+.study-detail-actions,
+.study-view-actions {
+    margin: 16px 0;
+}
+
+.study-action-button:focus-visible {
+    outline: 3px solid rgba(91, 137, 153, .25);
+    outline-offset: 2px;
+}
+
+
+.bible-cross-reference-toggle {
+    margin: 0 4px;
+    padding: 1px 5px;
+    border: 1px solid var(--border-color, #d8d2c5);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-secondary, #777);
+    font-size: 0.65rem;
+    line-height: 1.2;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.bible-cross-reference-toggle:hover {
+    background: var(--surface-secondary, #f3f0e9);
+}
+
+.bible-cross-reference-panel {
+    display: block;
+    margin: 10px 0 14px;
+    padding: 12px;
+    border-left: 3px solid var(--accent-color, #a58b62);
+    border-radius: 4px;
+    background: var(--surface-secondary, #f7f5f0);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.bible-cross-reference-panel[hidden] {
+    display: none;
+}
+
+.bible-cross-reference-group + .bible-cross-reference-group {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color, #ddd);
+}
+
+.bible-cross-reference-anchor {
+    margin: 0 0 5px;
+    font-weight: 600;
+}
+
+.bible-cross-reference-list {
+    margin: 4px 0;
+    color: var(--text-secondary, #777);
+}
+
+.bible-cross-reference-link {
+    display: inline;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent-color, #a58b62);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: text-decoration-color 0.2s ease;
+}
+
+.bible-cross-reference-link:hover {
+    text-decoration-color: currentColor;
+}
+
+.bible-cross-reference-target {
+    background: rgba(205, 174, 105, 0.35);
+    border-radius: 4px;
+    outline: 3px solid rgba(205, 174, 105, 0.35);
+    transition: background 0.3s ease;
+}
+
+/* Numeração dos versículos */
+.yv-vlbl {
+    font-size: 0.65em !important;
+    vertical-align: super;
+    line-height: 0;
+    font-weight: 600;
+    margin-right: 3px;
+}
+
+/* Celulares */
+@media (max-width: 700px) {
+    #study-notebooks-grid:not([hidden]) {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 700px) {
+    #study-notes-list:not([hidden]) {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 600px) {
+    .study-view-panel {
+        padding: 23px 19px;
+    }
+
+    .study-view-header h2 {
+        font-size: 29px;
+    }
+
+    .study-view-section {
+        padding: 17px;
+    }
+
+    .study-view-content {
+        gap: 16px;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 600px) {
+    .study-note-form-actions {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 10px;
+    }
+
+    .study-cancel-button {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 12px;
+    }
+
+    .study-reference-remove {
+        min-height: 34px;
+        padding: 0 11px;
+    }
+}
+
+
+/* Celulares */
+@media (max-width: 600px) {
+    #study-note-notebooks {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    #study-note-notebooks .study-notebook-checkbox {
+        min-height: 58px;
+        padding: 13px 15px;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 760px) {
+    .study-detail-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+
+    .study-detail-header > button {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .study-detail-header h2,
+    #study-detail-title {
+        font-size: 30px;
+    }
+
+    .study-detail-navigation {
+        margin-bottom: 20px;
+    }
+}
+
+
+/* ==========================================
+   MODAL — TELAS PEQUENAS
+========================================== */
+
+@media (max-width: 600px) {
+    .study-modal {
+        position: fixed;
+        inset: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: 92dvh;
+        margin: 0;
+        border: 0;
+        border-radius: 21px 21px 0 0;
+        box-shadow: 0 -12px 50px rgba(25, 48, 58, 0.18);
+    }
+
+    .study-modal-container {
+        max-height: 92dvh;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .study-modal-header {
+        padding: 25px 22px 20px;
+    }
+
+    .study-modal-header h2 {
+        font-size: 29px;
+    }
+
+    .study-notebook-form {
+        gap: 21px;
+        padding: 23px 22px 25px;
+    }
+
+    .study-form-field input {
+        min-height: 49px;
+        font-size: 16px;
+    }
+
+    .study-form-field textarea {
+        min-height: 125px;
+        font-size: 16px;
+    }
+
+    .study-modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 10px;
+        padding-top: 5px;
+    }
+
+    .study-modal-actions button {
+        min-height: 48px;
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .study-modal-header {
+        padding-right: 17px;
+        padding-left: 17px;
+    }
+
+    .study-notebook-form {
+        padding-right: 17px;
+        padding-left: 17px;
+    }
+}
+
+
+/* Player compacto no celular */
+
+/* Spotify — ajuste exclusivo para celulares */
+
+/* PODCAST — LAYOUT MOBILE SEM GRID */
+
+
+/* PODCAST — LAYOUT MOBILE SEM GRID */
+
+@media (max-width: 760px) {
+    .menu {
+        position: absolute;
+    }
+
+    html,
+    body.viver-page {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .podcast-next-steps {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .podcast-next-steps > div {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 19px;
+
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(87, 124, 139, 0.12);
+    }
+
+    .podcast-next-steps > div > span {
+        display: grid;
+        place-items: center;
+        flex: 0 0 40px;
+        height: 40px;
+
+        border-radius: 11px;
+        background: #e8f0f2;
+        color: #527c8c;
+        font-size: 20px;
+    }
+
+    .podcast-next-steps strong {
+        display: block;
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 12px;
+        color: #365562;
+    }
+
+    .podcast-next-steps small {
+        display: block;
+        margin-top: 4px;
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 10px;
+        line-height: 1.5;
+        color: #82949a;
+    }
+        .studies-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .studies-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .studies-heading > .studies-primary-button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   FASE 7 — COMPARTILHANDO A PALAVRA
+========================================= */
+
+.sharing-section {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.sharing-section[hidden],
+.sharing-panel[hidden] {
+    display: none !important;
+}
+
+.sharing-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.sharing-heading h1 {
+    margin: 8px 0 12px;
+}
+
+.sharing-heading p:not(.eyebrow) {
+    color: var(--text-secondary, #7d8989);
+    line-height: 1.7;
+    max-width: 850px;
+}
+
+/* NAVEGAÇÃO */
+
+.sharing-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-color, #d9dfdf);
+    padding-bottom: 12px;
+}
+
+.sharing-tab {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary, #7d8989);
+    padding: 12px 18px;
+    border-radius: 10px;
+    font: inherit;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.sharing-tab:hover {
+    background: var(--surface-secondary, #edf1f1);
+}
+
+.sharing-tab.active {
+    background: var(--surface-secondary, #e9efef);
+    color: var(--text-primary, #29494b);
+    font-weight: 600;
+}
+
+/* PAINÉIS */
+
+.sharing-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.sharing-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.sharing-panel-heading h2 {
+    margin: 0 0 8px;
+    color: var(--text-primary, #29494b);
+}
+
+.sharing-panel-heading p {
+    margin: 0;
+    color: var(--text-secondary, #7d8989);
+    line-height: 1.6;
+}
+
+/* BOTÕES */
+
+.sharing-primary-button,
+.sharing-secondary-button {
+    margin-bottom: 2dvh;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+
+.sharing-primary-button {
+    background: var(--primary-color, #31595b);
+    color: #fff;
+    border: 1px solid var(--primary-color, #31595b);
+}
+
+.sharing-primary-button:hover {
+    filter: brightness(.94);
+}
+
+.sharing-secondary-button {
+    background: var(--surface-color, #fff);
+    color: var(--text-primary, #29494b);
+    border: 1px solid var(--border-color, #d9dfdf);
+}
+
+.sharing-secondary-button:hover {
+    background: var(--surface-secondary, #edf1f1);
+}
+
+.sharing-primary-button:disabled,
+.sharing-secondary-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* FILTROS DE CATEGORIA */
+
+.sharing-theme-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.sharing-category-button {
+    padding: 9px 15px;
+    border: 1px solid var(--border-color, #d9dfdf);
+    border-radius: 30px;
+    background: var(--surface-color, #fff);
+    color: var(--text-secondary, #7d8989);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.sharing-category-button:hover,
+.sharing-category-button.active {
+    background: var(--surface-secondary, #e9efef);
+    border-color: var(--primary-color, #31595b);
+    color: var(--text-primary, #29494b);
+}
+
+/* CARDS DE TEMAS */
+
+.sharing-themes-grid,
+.sharing-sermons-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.sharing-theme-card,
+.sharing-sermon-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 23px;
+    background: var(--surface-color, #fff);
+    border: 1px solid var(--border-color, #e1e6e6);
+    border-radius: 16px;
+    min-width: 0;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.sharing-theme-card:hover,
+.sharing-sermon-card:hover {
+    border-color: var(--primary-color, #789596);
+    box-shadow: 0 5px 20px rgba(35, 65, 65, .05);
+}
+
+.sharing-theme-category {
+    color: var(--primary-color, #537577);
+    background: var(--surface-secondary, #edf2f1);
+    border-radius: 20px;
+    padding: 6px 11px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sharing-theme-card h3,
+.sharing-sermon-card h3 {
+    margin: 0;
+    color: var(--text-primary, #29494b);
+    font-size: 18px;
+}
+
+.sharing-theme-card > p {
+    margin: 0;
+    color: var(--text-secondary, #7d8989);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.sharing-theme-card .sharing-theme-passage {
+    color: var(--primary-color, #537577);
+    font-weight: 600;
+}
+
+.sharing-theme-approach {
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color, #e1e6e6);
+    width: 100%;
+}
+
+/* BUSCA E FILTROS */
+
+.sharing-search {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sharing-search input,
+.sharing-search select {
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color, #d9dfdf);
+    border-radius: 10px;
+    background: var(--surface-color, #fff);
+    color: var(--text-primary, #29494b);
+    font: inherit;
+}
+
+.sharing-search input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.sharing-search select {
+    min-width: 200px;
+}
+
+/* FORMULÁRIO */
+
+#sharing-sermon-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.sharing-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 25px;
+    background: var(--surface-color, #fff);
+    border: 1px solid var(--border-color, #e1e6e6);
+    border-radius: 16px;
+}
+
+.sharing-form-section h3 {
+    margin: 0;
+    color: var(--text-primary, #29494b);
+    font-size: 17px;
+}
+
+.sharing-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.sharing-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    color: var(--text-primary, #425c5d);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sharing-field input,
+.sharing-field select,
+.sharing-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color, #d9dfdf);
+    border-radius: 10px;
+    background: var(--surface-color, #fff);
+    color: var(--text-primary, #29494b);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.sharing-field textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+}
+
+.sharing-field input:focus,
+.sharing-field select:focus,
+.sharing-field textarea:focus {
+    border-color: var(--primary-color, #537577);
+    box-shadow: 0 0 0 3px rgba(83, 117, 119, .10);
+}
+
+/* SEÇÃO DE ESTUDOS */
+
+.sharing-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.sharing-section-heading > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sharing-section-heading p {
+    margin: 0;
+    color: var(--text-secondary, #7d8989);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#sharing-linked-studies {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* ESTADOS VAZIOS */
+
+.sharing-empty {
+    padding: 40px 24px;
+    text-align: center;
+    border: 1px dashed var(--border-color, #d9dfdf);
+    border-radius: 16px;
+    background: var(--surface-secondary, #f5f7f7);
+}
+
+.sharing-empty h3 {
+    margin: 0 0 10px;
+    color: var(--text-primary, #29494b);
+}
+
+.sharing-empty p {
+    margin: 0 0 18px;
+    color: var(--text-secondary, #7d8989);
+    line-height: 1.6;
+}
+
+/* STATUS */
+
+.sharing-status,
+.sharing-form-status {
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: var(--surface-secondary, #edf2f1);
+    color: var(--text-primary, #29494b);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* MODAL */
+
+.sharing-dialog {
+    width: min(650px, calc(100% - 32px));
+    max-height: 85vh;
+    padding: 0;
+    border: 1px solid var(--border-color, #d9dfdf);
+    border-radius: 18px;
+    background: var(--surface-color, #fff);
+    color: var(--text-primary, #29494b);
+    box-shadow: 0 20px 70px rgba(20, 40, 40, .18);
+}
+
+.sharing-dialog::backdrop {
+    background: rgba(25, 42, 42, .42);
+    backdrop-filter: blur(3px);
+}
+
+.sharing-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 25px;
+}
+
+.sharing-dialog-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.sharing-dialog-heading h2 {
+    margin: 0 0 8px;
+}
+
+.sharing-dialog-heading p {
+    margin: 0;
+    color: var(--text-secondary, #7d8989);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sharing-dialog-close {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary, #7d8989);
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.sharing-dialog-content > input,
+.sharing-dialog-content > select {
+    min-height: 43px;
+    padding: 10px 13px;
+    border: 1px solid var(--border-color, #d9dfdf);
+    border-radius: 9px;
+    background: var(--surface-color, #fff);
+    color: var(--text-primary, #29494b);
+    font: inherit;
+}
+
+.sharing-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color, #e1e6e6);
+}
+
+/* AÇÕES DO FORMULÁRIO */
+
+.sharing-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-bottom: 20px;
+}
+
+
+/* ==========================================
+   ORAÇÕES E REFLEXÕES
+========================================== */
+
+.prayers-section {
+    width: 100%;
+    min-width: 0;
+    animation: viverAppear 0.25s ease;
+}
+
+/* Cabeçalho */
+
+.prayers-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin-bottom: 30px;
+}
+
+.prayers-header .eyebrow {
+    margin-bottom: 8px;
+}
+
+.prayers-header h1 {
+    margin: 0 0 7px;
+    color: #294956;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 3vw, 42px);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.prayers-header > p:not(.eyebrow) {
+    max-width: 650px;
+    margin: 0;
+    color: #778b92;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Botões principais */
+
+.prayers-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 22px;
+}
+
+.prayers-actions button,
+#prayers-save,
+#prayers-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 45px;
+    padding: 0 19px;
+    border-radius: 10px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.prayers-actions button:first-child,
+#prayers-save {
+    border: 1px solid #527c8c;
+    background: #527c8c;
+    color: #fff;
+}
+
+.prayers-actions button:first-child:hover,
+#prayers-save:hover {
+    background: #3f6878;
+}
+
+.prayers-actions button:last-child {
+    border: 1px solid #dce5e5;
+    background: rgba(255, 255, 255, 0.7);
+    color: #527482;
+}
+
+.prayers-actions button:last-child:hover {
+    background: #edf3f3;
+}
+
+/* Pesquisa e filtros */
+
+#prayers-list-panel {
+    width: 100%;
+}
+
+#prayers-search,
+#prayers-filter {
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #dce5e5;
+    border-radius: 10px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.85);
+    color: #34535e;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#prayers-search {
+    width: min(100%, 340px);
+}
+
+#prayers-filter {
+    min-width: 175px;
+}
+
+#prayers-search:focus,
+#prayers-filter:focus {
+    border-color: #7c9eaa;
+    box-shadow: 0 0 0 3px rgba(91, 137, 153, 0.12);
+}
+
+#prayers-search::placeholder {
+    color: #a8b5b8;
+}
+
+/* Estado vazio */
+
+#prayers-empty {
+    margin-top: 22px;
+    padding: 35px 25px;
+    border: 1px solid rgba(87, 124, 139, 0.13);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.65);
+    text-align: center;
+}
+
+#prayers-empty h2 {
+    margin: 0 0 7px;
+    color: #315363;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+#prayers-empty p {
+    margin: 0;
+    color: #82949a;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Lista de registros */
+
+.prayers-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.prayer-reflection-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid rgba(87, 124, 139, 0.13);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.76);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prayer-reflection-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(35, 68, 80, 0.07);
+}
+
+.prayer-reflection-card h3 {
+    margin: 9px 0;
+    color: #315363;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    line-height: 1.2;
+}
+
+.prayer-reflection-card p {
+    color: #778b92;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.prayer-reflection-type {
+    color: #7896a0;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.prayer-reflection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 17px;
+}
+
+.prayer-reflection-actions button {
+    min-height: 35px;
+    padding: 0 12px;
+    border: 1px solid #dce5e5;
+    border-radius: 8px;
+    background: #edf3f3;
+    color: #527482;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.prayer-reflection-actions button:hover {
+    background: #dfeaec;
+}
+
+/* Formulário */
+
+#prayers-form-panel,
+#prayers-view-panel {
+    width: 100%;
+    min-width: 0;
+}
+
+#prayers-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 22px;
+    padding: 27px 30px 30px;
+    border: 1px solid rgba(87, 124, 139, 0.13);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.76);
+}
+
+#prayers-form label {
+    display: block;
+    margin-bottom: 8px;
+    color: #3c5b66;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+#prayers-form input,
+#prayers-form textarea,
+#prayers-form select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #dce5e5;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    color: #34535e;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#prayers-form textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+#prayers-form input:focus,
+#prayers-form textarea:focus,
+#prayers-form select:focus {
+    border-color: #7c9eaa;
+    box-shadow: 0 0 0 3px rgba(91, 137, 153, 0.12);
+}
+
+#prayers-form input::placeholder,
+#prayers-form textarea::placeholder {
+    color: #a8b5b8;
+}
+
+#prayers-save {
+    align-self: flex-end;
+}
+
+#prayers-cancel {
+    border: 1px solid #dce5e5;
+    background: #f5f7f5;
+    color: #637b83;
+}
+
+#prayers-cancel:hover {
+    background: #eaf0ef;
+}
+
+#prayers-form-status {
+    margin: 0;
+    color: #9a625b;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Visualização */
+
+#prayers-view-panel {
+    padding: 25px 28px;
+    border: 1px solid rgba(87, 124, 139, 0.13);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.76);
+}
+
+#prayers-view-title {
+    margin: 12px 0;
+    color: #294956;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+#prayers-view-content,
+#prayers-view-notes {
+    color: #536e79;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#prayers-view-back,
+#prayers-form-back {
+    margin-bottom: 20px;
+}
+
+/* Responsividade */
+
+@media (max-width: 760px) {
+    .prayers-header {
+        align-items: stretch;
+    }
+
+    .prayers-actions {
+        width: 100%;
+    }
+
+    .prayers-actions button {
+        flex: 1;
+    }
+
+    .prayers-list {
+        grid-template-columns: 1fr;
+    }
+
+    #prayers-form {
+        padding: 23px 20px 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .prayers-header h1 {
+        font-size: 32px;
+    }
+
+    .prayers-actions {
+        flex-direction: column;
+    }
+
+    .prayers-actions button {
+        width: 100%;
+    }
+
+    #prayers-search,
+    #prayers-filter {
+        width: 100%;
+    }
+
+    #prayers-view-panel {
+        padding: 20px;
+    }
+
+    #prayers-view-title {
+        font-size: 29px;
+    }
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 760px) {
+    .sharing-themes-grid,
+    .sharing-sermons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sharing-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sharing-panel-heading {
+        align-items: flex-start;
+    }
+
+    .sharing-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sharing-form-section {
+        padding: 19px;
+    }
+
+    .sharing-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+
+    .sharing-tab {
+        white-space: nowrap;
+    }
+
+    .sharing-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .sharing-form-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .sharing-theme-card,
+    .sharing-sermon-card {
+        padding: 18px;
+    }
+
+    .sharing-dialog-content {
+        padding: 18px;
+    }
+
+    .sharing-search {
+        flex-direction: column;
+    }
+
+    .sharing-search input,
+    .sharing-search select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+
+/* ==========================================
+   CONEXÕES BÍBLICAS — BIBLIOTECA E REGISTROS
+========================================== */
+
+.connections-section { min-width: 0; }
+.connections-heading { margin-bottom: 28px; }
+.connections-heading h1 {
+    margin: 8px 0 10px;
+    color: #294956;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 48px);
+}
+.connections-heading > div > p:last-child,
+.connections-panel-heading p:last-child {
+    max-width: 720px;
+    color: #71858d;
+    font: 14px/1.75 'Nunito Sans', sans-serif;
+}
+.connections-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(87,124,139,.18);
+}
+.connections-tab {
+    padding: 11px 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #637b84;
+    font: 700 13px 'Nunito Sans', sans-serif;
+    cursor: pointer;
+}
+.connections-tab.active {
+    border-color: rgba(49,91,112,.14);
+    background: #fff;
+    color: #315b70;
+    box-shadow: 0 4px 13px rgba(36,68,82,.07);
+}
+.connections-panel[hidden] { display: none !important; }
+.connections-panel-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+.connections-panel-heading h2 {
+    margin: 4px 0 7px;
+    color: #315363;
+    font: 30px 'Cormorant Garamond', serif;
+}
+.connections-search-fields {
+    display: grid;
+    grid-template-columns: minmax(180px,1.5fr) minmax(130px,.8fr) minmax(100px,.5fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid rgba(87,124,139,.13);
+    border-radius: 14px;
+    background: rgba(255,255,255,.66);
+}
+.connections-field,
+.connections-search-input,
+.connections-form-label,
+.connections-reference-fieldset label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #48636e;
+    font: 700 12px 'Nunito Sans', sans-serif;
+}
+.connections-field select,
+.connections-field input,
+.connections-search-input input,
+.connections-form-label input,
+.connections-form-label textarea,
+.connections-reference-fieldset select,
+.connections-reference-fieldset input {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid rgba(73,105,117,.2);
+    border-radius: 8px;
+    background: #fff;
+    color: #36515c;
+    font: 13px 'Nunito Sans', sans-serif;
+}
+.connections-form-label textarea { resize: vertical; line-height: 1.6; }
+.connections-status {
+    margin: 15px 0;
+    color: #71858d;
+    font: 12px/1.6 'Nunito Sans', sans-serif;
+}
+.connections-results,
+.personal-reference-list {
+    display: grid;
+    gap: 13px;
+    margin-top: 16px;
+}
+.cross-reference-card,
+.personal-reference-card {
+    min-width: 0;
+    padding: 19px 21px;
+    border: 1px solid rgba(87,124,139,.14);
+    border-radius: 13px;
+    background: rgba(255,255,255,.78);
+    box-shadow: 0 5px 16px rgba(37,69,82,.04);
+}
+.cross-reference-card h3,
+.personal-reference-card h3 {
+    margin: 0 0 11px;
+    color: #365562;
+    font: 700 15px 'Nunito Sans', sans-serif;
+}
+.cross-reference-group {
+    margin: 8px 0;
+    color: #617981;
+    font: 13px/1.7 'Nunito Sans', sans-serif;
+}
+.connections-passage-link {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #477486;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.connections-passage-link:hover { color: #294956; }
+.cross-reference-source {
+    margin: 13px 0 4px;
+    color: #89999e;
+    font: 10px 'Nunito Sans', sans-serif;
+}
+.cross-reference-card > a,
+.connections-source-note a {
+    color: #527c8c;
+    font: 700 11px 'Nunito Sans', sans-serif;
+}
+.connections-source-note {
+    margin-top: 23px;
+    padding: 17px 19px;
+    border-left: 3px solid #9bb4bb;
+    background: rgba(232,240,242,.62);
+    color: #71858d;
+    font: 11px/1.7 'Nunito Sans', sans-serif;
+}
+.connections-source-note strong { color: #48636e; font-size: 12px; }
+.connections-source-note p { margin: 5px 0 8px; }
+.connections-personal-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0,1.5fr) minmax(180px,.7fr);
+    gap: 13px;
+    margin: 18px 0;
+}
+.connections-primary-button,
+.connections-secondary-button,
+.connections-danger-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 10px 15px;
+    border: 1px solid rgba(49,91,112,.16);
+    border-radius: 9px;
+    font: 800 12px 'Nunito Sans', sans-serif;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+}
+.connections-primary-button { background: #315b70; color: #fff; }
+.connections-primary-button:hover { background: #294956; }
+.connections-secondary-button { background: #edf3f4; color: #426574; }
+.connections-danger-button { background: #f7eeee; color: #9a6262; border-color: rgba(154,98,98,.15); }
+.connections-primary-button:disabled,
+.connections-secondary-button:disabled,
+.connections-danger-button:disabled { opacity: .55; cursor: not-allowed; }
+.personal-reference-type {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #edf2f1;
+    color: #648078;
+    font: 700 10px 'Nunito Sans', sans-serif;
+}
+.personal-reference-passages {
+    margin: 0 0 11px;
+    color: #71858d;
+    font: 13px/1.7 'Nunito Sans', sans-serif;
+}
+.personal-reference-card > p {
+    margin: 9px 0;
+    color: #667d85;
+    font: 12px/1.7 'Nunito Sans', sans-serif;
+    white-space: pre-wrap;
+}
+.personal-reference-card .personal-reference-notes { color: #829096; }
+.personal-reference-card .personal-reference-tags { color: #78958f; font-size: 11px; }
+.personal-reference-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(87,124,139,.12);
+}
+.connections-empty {
+    padding: 30px 18px;
+    border: 1px dashed rgba(87,124,139,.25);
+    border-radius: 12px;
+    color: #82949a;
+    text-align: center;
+    font: 13px 'Nunito Sans', sans-serif;
+}
+.connections-modal {
+    margin: 3dvh auto;
+    width: min(720px, calc(100% - 28px));
+    max-height: min(88vh, 900px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 18px;
+    background: #f7f9f8;
+    color: #36515c;
+    box-shadow: 0 20px 70px rgba(20,39,47,.25);
+}
+.connections-modal::backdrop { background: rgba(20,39,47,.52); backdrop-filter: blur(3px); }
+.connections-modal-content { padding: 25px; }
+.connections-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+.connections-modal-header h2 {
+    margin: 5px 0 0;
+    color: #315363;
+    font: 30px 'Cormorant Garamond', serif;
+}
+.connections-modal-close {
+    width: 35px;
+    height: 35px;
+    border: 0;
+    border-radius: 50%;
+    background: #eaf0f1;
+    color: #55727d;
+    font-size: 23px;
+    cursor: pointer;
+}
+.connections-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.connections-reference-fieldset {
+    display: grid;
+    grid-template-columns: 1fr .75fr .65fr;
+    gap: 9px;
+    min-width: 0;
+    margin: 0 0 17px;
+    padding: 13px;
+    border: 1px solid rgba(87,124,139,.18);
+    border-radius: 11px;
+}
+.connections-reference-fieldset legend {
+    padding: 0 5px;
+    color: #527887;
+    font: 800 11px 'Nunito Sans', sans-serif;
+}
+.connections-reference-fieldset label { font-size: 10px; }
+.connections-form-label { margin: 13px 0; }
+.connections-form-label > span { color: #8a9ba0; font-weight: 500; }
+.connections-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(87,124,139,.15);
+}
+@media (max-width: 760px) {
+    .connections-search-fields { grid-template-columns: 1fr 1fr; }
+    .connections-search-fields .connections-primary-button { grid-column: 1 / -1; }
+    .connections-panel-heading { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 560px) {
+    .connections-personal-toolbar,
+    .connections-form-grid { grid-template-columns: 1fr; }
+    .connections-reference-fieldset { grid-template-columns: 1fr; }
+    .connections-modal-content { padding: 18px; }
+    .connections-tabs { gap: 4px; }
+    .connections-tab { flex: 1 1 100%; text-align: left; }
+}
+
+
+
+/* Visualização de pregação — modo somente leitura */
+.sharing-view-content {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 900px;
+    margin: 1.5rem auto 0;
+}
+.sharing-view-section {
+    padding: 1.35rem;
+    border: 1px solid var(--border-color, rgba(49, 91, 112, 0.14));
+    border-radius: 16px;
+    background: var(--surface-color, rgba(255, 255, 255, 0.72));
+}
+.sharing-view-section > h3 {
+    margin: 0 0 1rem;
+    color: var(--primary-color, #315b70);
+}
+.sharing-view-field + .sharing-view-field { margin-top: 1rem; }
+.sharing-view-field h4 {
+    margin: 0 0 0.35rem;
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+.sharing-view-field p {
+    margin: 0;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.sharing-view-study-list { margin: 0; padding-left: 1.25rem; line-height: 1.8; }
+.sharing-view-empty { padding: 1.5rem; text-align: center; opacity: 0.75; }
+.sharing-view-eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    opacity: 0.7;
+}
+@media (max-width: 640px) {
+    .sharing-panel-heading:has(#sharing-view-back) {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .sharing-view-section { padding: 1rem; }
+}
+
+/* Ações dos cards de pregação */
+.sharing-sermon-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1rem;
+}
+.sharing-sermon-card-actions button {
+    flex: 1 1 auto;
+    min-width: 5rem;
+}
+.sharing-sermon-card-actions .sharing-delete-button {
+    border-color: rgba(170, 75, 75, 0.28);
+    color: #a34f4f;
+}
+@media (max-width: 480px) {
+    .sharing-sermon-card-actions button { flex: 1 1 100%; }
+}
+
+
+/* Mantém a data de atualização em uma linha separada no card da pregação. */
+.sharing-sermon-card-updated {
+    display: block;
+    margin-top: 4px;
+}
+
+
+
+/* Organização de temas e subtópicos do novo schema */
+.study-taxonomy-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) repeat(3, auto);
+    gap: 8px;
+    align-items: center;
+}
+.study-taxonomy-row select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #dce5e5;
+    border-radius: 10px;
+    background: #fff;
+    color: #34535e;
+    font: 13px 'Nunito Sans', sans-serif;
+}
+.study-taxonomy-row button {
+    min-height: 40px;
+    padding: 0 11px;
+    white-space: nowrap;
+}
+.study-taxonomy-row button:disabled,
+.study-taxonomy-row select:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+@media (max-width: 720px) {
+    .study-taxonomy-row { grid-template-columns: 1fr 1fr; }
+    .study-taxonomy-row select { grid-column: 1 / -1; }
+}
+
+.study-secondary-button:disabled,
+.study-action-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   TELA INICIAL E AUTENTICAÇÃO INDIVIDUAL
+========================================== */
+.viver-page.auth-pending > .menu,
+.viver-page.auth-pending > .blur-bg,
+.viver-page.auth-pending > .viver-layout,
+.viver-page.auth-pending > .viver-footer { display: none !important; }
+.auth-screen {
+    min-height: 100vh; width: 100%; display: grid; place-items: center; padding: 32px 18px;
+    background: radial-gradient(circle at 15% 15%, rgba(168,203,224,.28), transparent 34%),
+        radial-gradient(circle at 85% 85%, rgba(114,169,139,.22), transparent 32%),
+        linear-gradient(135deg, #203f4d, #315b70 55%, #244653);
+    font-family: 'Nunito Sans', sans-serif;
+}
+.auth-screen[hidden], .auth-view[hidden] { display: none !important; }
+.auth-card { width: min(100%, 490px); padding: clamp(28px,6vw,52px); border: 1px solid rgba(255,255,255,.68); border-radius: 26px; background: rgba(248,250,248,.96); box-shadow: 0 24px 70px rgba(9,28,37,.28); text-align: center; }
+.auth-symbol { color: #648b91; font-size: 30px; margin-bottom: 13px; }
+.auth-eyebrow { color: #71868a; font-size: 9px; font-weight: 800; letter-spacing: 2px; margin-bottom: 12px; }
+.auth-card > h1 { color: #294653; font: 600 clamp(34px,7vw,45px)/1.05 'Cormorant Garamond',serif; }
+.auth-card > h1 span { color: #7ca58f; }
+.auth-intro { max-width: 355px; margin: 17px auto 28px; color: #64767a; font-size: 13px; line-height: 1.8; }
+.auth-view { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.auth-view h2 { color: #294653; font: 600 27px 'Cormorant Garamond',serif; text-align: center; margin: 0 0 7px; }
+.auth-view > p:not(.auth-status) { color: #66777b; font-size: 13px; line-height: 1.6; }
+.auth-primary,.auth-secondary { width: 100%; min-height: 48px; border-radius: 12px; padding: 12px 18px; font: 700 13px 'Nunito Sans',sans-serif; cursor: pointer; transition: .2s ease; }
+.auth-primary { border: 1px solid #315b70; background: #315b70; color: white; }
+.auth-primary:hover { background: #244653; }
+.auth-primary:disabled { opacity: .65; cursor: wait; }
+.auth-secondary { border: 1px solid #b8c9c7; background: transparent; color: #315b70; }
+.auth-secondary:hover { background: #edf3f1; }
+.auth-form label { display: flex; flex-direction: column; gap: 6px; color: #415a61; font-size: 12px; font-weight: 700; }
+.auth-form input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #ccd8d7; border-radius: 9px; background: #fff; color: #263f4a; font: 400 14px 'Nunito Sans',sans-serif; outline: none; }
+.auth-form input:focus { border-color: #648b91; box-shadow: 0 0 0 3px rgba(100,139,145,.15); }
+.auth-hint { color: #718287; font-size: 11px; margin-top: -7px; }
+.auth-status { min-height: 0; margin: 0; color: #a33e3e; font-size: 12px; line-height: 1.5; }
+.auth-status:empty { display: none; }
+.auth-status[data-type="success"] { color: #367052; }
+.auth-text-button,.auth-back { border: 0; background: none; color: #527982; font: 700 12px 'Nunito Sans',sans-serif; cursor: pointer; padding: 7px; }
+.auth-text-button:hover,.auth-back:hover { text-decoration: underline; }
+.auth-back { color: #78898b; font-weight: 600; }
+.auth-footnote { margin-top: 8px; color: #829194; font-size: 11px; text-align: center; }
+@media (max-width:480px) { .auth-card { padding: 30px 22px; border-radius: 20px; } .auth-intro { font-size: 12px; } }
