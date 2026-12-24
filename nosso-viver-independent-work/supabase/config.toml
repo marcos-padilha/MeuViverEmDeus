@@ -1,0 +1,6 @@
+# A Edge Function responde ao preflight CORS no próprio handler.
+# A validação do JWT do usuário é feita explicitamente no index.ts
+# por db.auth.getUser(accessToken), portanto o gateway não deve bloquear
+# a requisição OPTIONS antes de ela chegar ao handler.
+[functions.nosso-viver]
+verify_jwt = false
