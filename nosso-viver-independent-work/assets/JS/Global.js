@@ -77,6 +77,12 @@ async function garantirPerfil() {
     await requisicao("profile-update", { username, display_name: nome });
 }
 
+function obterUrlRetornoAuth() {
+    // Usa a própria página que está aberta (index.html ou rota equivalente),
+    // evitando redirecionamentos para páginas antigas que não existem neste ZIP.
+    return new URL(window.location.pathname, window.location.origin).href;
+}
+
 async function fazerLogin(email, password) {
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw error;
@@ -94,7 +100,10 @@ async function criarConta({ display_name, username, email, password }) {
     }
     const { data, error } = await supabaseClient.auth.signUp({
         email: email.trim(), password,
-        options: { data: { display_name: nomeExibicao, username: nomeUsuario } }
+        options: {
+            data: { display_name: nomeExibicao, username: nomeUsuario },
+            emailRedirectTo: obterUrlRetornoAuth()
+        }
     });
     if (error) throw error;
     currentSession = data.session;
@@ -113,14 +122,15 @@ async function reenviarEmailConfirmacao(email) {
 
     const { error } = await supabaseClient.auth.resend({
         type: "signup",
-        email: endereco
+        email: endereco,
+        options: { emailRedirectTo: obterUrlRetornoAuth() }
     });
 
     if (error) throw error;
 }
 
 async function recuperarSenha(email) {
-    const redirectTo = new URL("NossoViverEmDeus.html", window.location.href).href;
+    const redirectTo = obterUrlRetornoAuth();
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email.trim(), { redirectTo });
     if (error) throw error;
 }

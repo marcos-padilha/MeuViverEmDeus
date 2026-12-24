@@ -6,17 +6,50 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PODCAST_RSS_URL = "https://anchor.fm/s/3410005c/podcast/rss";
 const MAX_TEXT = 50000;
 
+function normalizeOrigin(value: string): string | null {
+  const raw = value.trim().replace(/\/+$/, "");
+  if (!raw) return null;
+
+  // Domínios sem protocolo são interpretados como HTTPS.
+  // Para desenvolvimento local, informe http://localhost:PORT ou
+  // http://127.0.0.1:PORT explicitamente.
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw)
+    ? raw
+    : (raw.startsWith("localhost:") || raw.startsWith("127.0.0.1:")
+      ? `http://${raw}`
+      : `https://${raw}`);
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
 function cors(req: Request): HeadersInit {
   const origin = req.headers.get("Origin");
-  const configured = (Deno.env.get("ALLOWED_ORIGINS") || "*").split(",").map(x => x.trim());
-  const allowOrigin = configured.includes("*") ? "*" : (origin && configured.includes(origin) ? origin : configured[0]);
+  const configured = (Deno.env.get("ALLOWED_ORIGINS") || "")
+    .split(",")
+    .map(normalizeOrigin)
+    .filter((value): value is string => Boolean(value));
+
+  const requestOrigin = origin ? normalizeOrigin(origin) : null;
+  // Fail closed: origens não listadas não recebem autorização CORS.
+  const allowOrigin = requestOrigin && configured.includes(requestOrigin)
+    ? origin!
+    : "null";
+
   return {
-    "Access-Control-Allow-Origin": allowOrigin || "*",
+    "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
 }
+
 function reply(data: unknown, status = 200, headers: HeadersInit = {}): Response {
   return Response.json(data, { status, headers });
 }
@@ -54,7 +87,12 @@ Deno.serve(async (req: Request) => {
   // Sem isso, o navegador pode ocultar erros retornados por fail() como se fossem falhas de conexão.
   const fail = (message: string, status = 400): Response =>
     reply({ success: false, error: message }, status, headers);
-  if (req.method === "OPTIONS") return new Response("ok", { headers });
+  const requestOrigin = req.headers.get("Origin");
+  const allowedOrigin = new Headers(headers).get("Access-Control-Allow-Origin");
+  if (requestOrigin && allowedOrigin === "null") {
+    return reply({ error: "Origem não autorizada." }, 403, headers);
+  }
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return reply({ error: "Método não permitido." }, 405, headers);
 
   try {
