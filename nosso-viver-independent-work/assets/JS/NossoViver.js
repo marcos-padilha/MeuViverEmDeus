@@ -2126,7 +2126,7 @@ async function salvarEstudo(evento) {
             content,
             summary: null,
             bible_reference: referencias[0]?.bible_reference || null,
-            references
+            references: referencias
         };
 
         cadernoSalvoId = notebookId;
