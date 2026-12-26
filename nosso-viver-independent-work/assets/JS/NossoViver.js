@@ -299,25 +299,9 @@ document.getElementById("study-note-cancel")
 document.getElementById("study-note-modal-close")
     ?.addEventListener("click", fecharModalEstudo);
 
-// Envio do estudo: suporta clique explícito no botão e envio pelo teclado.
-const formularioEstudo = document.getElementById("study-note-form");
-const botaoSalvarEstudo = document.getElementById("study-note-submit");
-
-if (formularioEstudo && formularioEstudo.dataset.saveListenerConfigured !== "true") {
-    formularioEstudo.addEventListener("submit", salvarEstudo);
-    formularioEstudo.dataset.saveListenerConfigured = "true";
-}
-
-if (botaoSalvarEstudo && botaoSalvarEstudo.dataset.clickListenerConfigured !== "true") {
-    botaoSalvarEstudo.addEventListener("click", evento => {
-        // O clique chama o mesmo fluxo do formulário sem depender de um submit
-        // implícito do navegador. O envio por Enter continua coberto acima.
-        evento.preventDefault();
-        void salvarEstudo(evento);
-    });
-    botaoSalvarEstudo.dataset.clickListenerConfigured = "true";
-}
-
+// Os eventos de salvamento são delegados no document e registrados fora
+// da inicialização autenticada. Assim, o botão permanece funcional mesmo
+// quando o formulário é aberto depois do login ou re-renderizado.
 configurarDialogoTaxonomia();
 document.getElementById("study-note-topic")?.addEventListener("change", () => {
     carregarSubtopicosEstudo(document.getElementById("study-note-topic").value);
@@ -2022,152 +2006,196 @@ async function salvarEstudo(evento) {
     const botaoSalvar = document.getElementById("study-note-submit");
     const campoTitulo = document.getElementById("study-note-title");
 
-    if (!formulario || !status || !botaoSalvar || !campoTitulo) {
-        console.error("Formulário de estudo incompleto: elementos necessários não encontrados.");
-        return;
-    }
-
     const exibirStatus = mensagem => {
-        status.textContent = mensagem;
-        status.hidden = false;
-        status.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-
-    const titulo = campoTitulo.value.trim();
-    const notebookId =
-        document.querySelector('input[name="notebook_id"]:checked')?.value ||
-        cadernoAtual?.id ||
-        null;
-
-    status.hidden = true;
-    status.textContent = "";
-
-    if (!titulo) {
-        exibirStatus("Informe um título para o estudo.");
-        campoTitulo.focus();
-        return;
-    }
-
-    if (!notebookId) {
-        exibirStatus("Selecione um caderno para este estudo.");
-        return;
-    }
-
-    const livros = obterLivrosParaEstudo();
-    const referenciasSelecionadas = referenciasEstudo.filter(referencia => Boolean(referencia.book));
-    const referencias = referenciasSelecionadas.map(referencia => {
-        const livro = livros.find(item => item.id === referencia.book);
-        if (!livro) return null;
-
-        const chapter = Number(referencia.chapter);
-        const inicio = Number(referencia.start_verse);
-        const fim = Number(referencia.end_verse);
-
-        if (
-            !Number.isInteger(chapter) || chapter < 1 ||
-            !Number.isInteger(inicio) || inicio < 1 ||
-            !Number.isInteger(fim) || fim < inicio
-        ) {
-            return null;
+        if (status) {
+            status.textContent = mensagem;
+            status.hidden = false;
+            status.setAttribute("role", "status");
+            status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else {
+            console.error("Status do formulário de estudo não encontrado:", mensagem);
         }
-
-        const intervalo = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
-        return {
-            bible_reference: `${livro.id}.${chapter}.${intervalo}`,
-            note: null
-        };
-    });
-
-    if (referencias.some(referencia => !referencia)) {
-        exibirStatus("Confira os livros, capítulos e versículos selecionados.");
-        return;
-    }
-
-    const tipoEstudo = document.querySelector('input[name="study_type"]:checked')?.value || "passage";
-    if (tipoEstudo === "connection" && referencias.length < 2) {
-        exibirStatus("Para um estudo de conexão, selecione pelo menos duas referências bíblicas.");
-        return;
-    }
-
-    const secoesConteudo = [
-        ["O que compreendemos", "study-understandings"],
-        ["O que aprendemos sobre Deus", "study-about-god"],
-        ["O que aprendemos sobre nós", "study-about-us"],
-        ["Aplicações para a vida", "study-applications"],
-        ["Dúvidas", "study-questions"],
-        ["Anotações livres", "study-free-notes"]
-    ];
-
-    const content = secoesConteudo.map(([rotulo, id]) => {
-        const html = limparHtmlEstudo(
-            document.getElementById(id)?.innerHTML || ""
-        ).trim();
-        return html ? `<h3>${rotulo}</h3>${html}` : "";
-    }).filter(Boolean).join("\n");
-
-    const conteudo = {
-        title: titulo,
-        notebook_id: notebookId,
-        topic_id: document.getElementById("study-note-topic")?.value || null,
-        subtopic_id: document.getElementById("study-note-subtopic")?.value || null,
-        content,
-        summary: null,
-        bible_reference: referencias[0]?.bible_reference || null,
-        references
     };
 
-    const idEmEdicao = estudoEditandoId;
+    if (!formulario || !status || !botaoSalvar || !campoTitulo) {
+        console.error("Formulário de estudo incompleto.", {
+            formulario: Boolean(formulario),
+            status: Boolean(status),
+            botaoSalvar: Boolean(botaoSalvar),
+            campoTitulo: Boolean(campoTitulo)
+        });
+        exibirStatus("Não foi possível preparar o formulário de estudo. Atualize a página e tente novamente.");
+        return;
+    }
+
     estudoSalvando = true;
     botaoSalvar.disabled = true;
+    botaoSalvar.setAttribute("aria-busy", "true");
     botaoSalvar.textContent = "Salvando...";
+    status.hidden = false;
+    status.textContent = "Preparando o estudo para salvar...";
+
+    const idEmEdicao = estudoEditandoId;
+    let estudoPersistido = false;
+    let idEstudoSalvo = idEmEdicao || null;
+    let cadernoSalvoId = null;
 
     try {
+        const titulo = String(campoTitulo.value || "").trim();
+        if (!titulo) {
+            exibirStatus("Informe um título para o estudo.");
+            campoTitulo.focus();
+            return;
+        }
+
+        const notebookId =
+            document.querySelector('input[name="notebook_id"]:checked')?.value ||
+            cadernoAtual?.id ||
+            null;
+
+        if (!notebookId) {
+            exibirStatus("Selecione um caderno para este estudo.");
+            return;
+        }
+
+        const livros = obterLivrosParaEstudo();
+        const listaReferencias = Array.isArray(referenciasEstudo)
+            ? referenciasEstudo
+            : [];
+        const referenciasSelecionadas = listaReferencias.filter(
+            referencia => Boolean(referencia?.book)
+        );
+
+        const referencias = referenciasSelecionadas.map(referencia => {
+            const livro = livros.find(item => item.id === referencia.book);
+            if (!livro) return null;
+
+            const chapter = Number(referencia.chapter);
+            const inicio = Number(referencia.start_verse);
+            const fim = Number(referencia.end_verse);
+
+            if (
+                !Number.isInteger(chapter) || chapter < 1 ||
+                !Number.isInteger(inicio) || inicio < 1 ||
+                !Number.isInteger(fim) || fim < inicio
+            ) {
+                return null;
+            }
+
+            const intervalo = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
+            return {
+                bible_reference: `${livro.id}.${chapter}.${intervalo}`,
+                note: null
+            };
+        });
+
+        if (referencias.some(referencia => !referencia)) {
+            exibirStatus("Confira os livros, capítulos e versículos selecionados.");
+            return;
+        }
+
+        const tipoEstudo = document.querySelector(
+            'input[name="study_type"]:checked'
+        )?.value || "passage";
+
+        if (tipoEstudo === "connection" && referencias.length < 2) {
+            exibirStatus("Para um estudo de conexão, selecione pelo menos duas referências bíblicas.");
+            return;
+        }
+
+        const secoesConteudo = [
+            ["O que compreendemos", "study-understandings"],
+            ["O que aprendemos sobre Deus", "study-about-god"],
+            ["O que aprendemos sobre nós", "study-about-us"],
+            ["Aplicações para a vida", "study-applications"],
+            ["Dúvidas", "study-questions"],
+            ["Anotações livres", "study-free-notes"]
+        ];
+
+        const content = secoesConteudo.map(([rotulo, id]) => {
+            const editor = document.getElementById(id);
+            const html = limparHtmlEstudo(editor?.innerHTML || "").trim();
+            return html ? `<h3>${rotulo}</h3>${html}` : "";
+        }).filter(Boolean).join("\n");
+
+        const conteudo = {
+            title: titulo,
+            notebook_id: notebookId,
+            topic_id: document.getElementById("study-note-topic")?.value || null,
+            subtopic_id: document.getElementById("study-note-subtopic")?.value || null,
+            content,
+            summary: null,
+            bible_reference: referencias[0]?.bible_reference || null,
+            references
+        };
+
+        cadernoSalvoId = notebookId;
+        status.textContent = "Enviando estudo para sua conta...";
+
         const resultado = await requisicao(
             idEmEdicao ? "study-update-note" : "study-create-note",
             idEmEdicao ? { id: idEmEdicao, ...conteudo } : conteudo
         );
 
-        if (!resultado?.success) {
-            throw new Error(resultado?.error || "Não foi possível salvar o estudo.");
+        if (!resultado?.success || !resultado.note?.id && !idEmEdicao) {
+            throw new Error(resultado?.error || "O servidor não confirmou o salvamento do estudo.");
         }
 
-        const idEstudoSalvo = idEmEdicao || resultado.note?.id || null;
-        const cadernoSalvoId = notebookId;
+        estudoPersistido = true;
+        idEstudoSalvo = idEmEdicao || resultado.note.id;
+
+        // Fecha e limpa o formulário somente depois da confirmação do servidor.
         const modal = document.getElementById("study-note-modal");
         if (modal?.open) modal.close();
 
         estudoEditandoId = null;
         formulario.reset();
         document.getElementById("study-note-modal-title").textContent = "Novo estudo";
-
         document.querySelectorAll(".study-rich-editor").forEach(editor => {
             editor.innerHTML = "";
         });
-
         referenciasEstudo = [criarReferenciaVazia()];
         renderizarReferenciasEstudo();
 
         elementoComFocoAnterior?.focus();
         elementoComFocoAnterior = null;
 
-        if (cadernoAtual?.id === cadernoSalvoId) {
-            await carregarEstudosCaderno(cadernoSalvoId);
-        } else {
-            await carregarCadernos();
-            const cadernoSalvo = cadernosEstudo.find(item => item.id === cadernoSalvoId);
-            if (cadernoSalvo) await abrirCaderno(cadernoSalvoId);
+        // A gravação já foi concluída. Falha ao atualizar a lista não deve
+        // sugerir que o usuário precisa salvar novamente.
+        try {
+            if (cadernoAtual?.id === cadernoSalvoId) {
+                await carregarEstudosCaderno(cadernoSalvoId);
+            } else {
+                await carregarCadernos();
+                const cadernoSalvo = cadernosEstudo.find(item => item.id === cadernoSalvoId);
+                if (cadernoSalvo) await abrirCaderno(cadernoSalvoId);
+            }
+
+            if (idEmEdicao && idEstudoSalvo) {
+                await abrirEstudo(idEstudoSalvo);
+            }
+        } catch (refreshError) {
+            console.error("Estudo salvo, mas a lista não pôde ser atualizada:", refreshError);
         }
 
-        if (idEstudoSalvo && idEmEdicao) {
-            await abrirEstudo(idEstudoSalvo);
-        }
+        console.info("Estudo salvo com sucesso.", {
+            action: idEmEdicao ? "study-update-note" : "study-create-note",
+            studyId: idEstudoSalvo,
+            notebookId: cadernoSalvoId
+        });
     } catch (error) {
         console.error("Erro ao salvar estudo:", error);
-        exibirStatus(error.message || "Não foi possível salvar o estudo.");
+        exibirStatus(error?.message || "Não foi possível salvar o estudo. Consulte o Console para mais detalhes.");
     } finally {
         estudoSalvando = false;
         botaoSalvar.disabled = false;
+        botaoSalvar.removeAttribute("aria-busy");
         botaoSalvar.textContent = estudoEditandoId ? "Salvar alterações" : "Salvar estudo";
+
+        if (estudoPersistido) {
+            status.hidden = true;
+            status.textContent = "";
+        }
     }
 }
 
@@ -5464,5 +5492,43 @@ function sortearEpisodioPodcast() {
     }, intervalo);
 }
 
+
+
+/* =========================================================
+   SALVAMENTO DO ESTUDO — EVENTOS DELEGADOS
+   Registrados fora da inicialização autenticada para evitar
+   dependência da ordem de abertura do modal.
+========================================================= */
+(function configurarEventosSalvamentoEstudo() {
+    if (document.documentElement.dataset.studySaveEventsConfigured === "true") {
+        return;
+    }
+
+    document.addEventListener("click", evento => {
+        const origem = evento.target;
+        const botao = origem instanceof Element
+            ? origem.closest("#study-note-submit")
+            : null;
+
+        if (!botao) return;
+
+        evento.preventDefault();
+        evento.stopPropagation();
+        void salvarEstudo(evento);
+    }, true);
+
+    document.addEventListener("submit", evento => {
+        const formulario = evento.target;
+        if (!(formulario instanceof HTMLFormElement) || formulario.id !== "study-note-form") {
+            return;
+        }
+
+        evento.preventDefault();
+        evento.stopPropagation();
+        void salvarEstudo(evento);
+    }, true);
+
+    document.documentElement.dataset.studySaveEventsConfigured = "true";
+})();
 
 iniciarPagina();
