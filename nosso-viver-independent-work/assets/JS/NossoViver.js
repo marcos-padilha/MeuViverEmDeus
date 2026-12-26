@@ -46,6 +46,31 @@ let versiculoDoDiaCarregando = false;
 let aplicacaoConfigurada = false;
 let aplicacaoInicializando = null;
 
+const SPOTIFY_SHOW_URL = "https://open.spotify.com/show/0SIvDrNg2i4PK3937GvQEP";
+const SPOTIFY_SHOW_EMBED_URL = "https://open.spotify.com/embed/show/0SIvDrNg2i4PK3937GvQEP?utm_source=generator";
+
+function obterUrlSpotify(episodio = null) {
+    const id = String(episodio?.spotify_episode_id || "").trim();
+    return /^[A-Za-z0-9]{22}$/.test(id)
+        ? `https://open.spotify.com/episode/${id}`
+        : SPOTIFY_SHOW_URL;
+}
+
+function atualizarPlayerSpotify(episodio = null) {
+    const player = document.getElementById("spotify-show-player");
+    if (!player) return;
+
+    const id = String(episodio?.spotify_episode_id || "").trim();
+    const url = /^[A-Za-z0-9]{22}$/.test(id)
+        ? `https://open.spotify.com/embed/episode/${id}?utm_source=generator`
+        : SPOTIFY_SHOW_EMBED_URL;
+
+    if (player.dataset.currentUrl !== url) {
+        player.src = url;
+        player.dataset.currentUrl = url;
+    }
+}
+
 async function obterIndiceBiblia() {
     // Reutiliza o índice se ele já estiver carregado.
     if (Array.isArray(bibleIndex?.books)) {
@@ -2386,6 +2411,11 @@ async function carregarCapituloBiblia(
         titulo.textContent =
             resultado.passage.reference ||
             `${livro.title} ${livro.chapters[indiceCapitulo].title}`;
+
+        const linkYouVersion = document.getElementById("bible-youversion-link");
+        if (linkYouVersion) {
+            linkYouVersion.href = `https://www.bible.com/pt/bible/129/${encodeURIComponent(passageId)}.NVI`;
+        }
 
         Object.entries(resultado.containerAttributes || {}).forEach(
             ([nome, valor]) => {
@@ -4744,7 +4774,6 @@ async function carregarEpisodioMaisRecente() {
     const descricao = document.getElementById("podcast-episode-description");
     const data = document.getElementById("podcast-episode-date");
     const capa = document.getElementById("podcast-episode-cover");
-    const player = document.getElementById("podcast-audio-player");
     const link = document.getElementById("podcast-episode-link");
     const status = document.getElementById("podcast-status");
 
@@ -4793,14 +4822,14 @@ async function carregarEpisodioMaisRecente() {
             }
         }
 
-        if (player) {
-            player.src = episodio.audio_url;
-            player.load();
-        }
+        atualizarPlayerSpotify(episodio);
 
-        if (link && episodio.episode_url) {
-            link.href = episodio.episode_url;
+        if (link) {
+            link.href = obterUrlSpotify(episodio);
             link.hidden = false;
+            link.textContent = episodio.spotify_episode_id
+                ? "Abrir episódio no Spotify"
+                : "Abrir podcast no Spotify";
         }
 
         if (status) status.textContent = "";
@@ -4841,8 +4870,6 @@ function sortearEpisodioPodcast() {
     const botao = document.getElementById("podcast-roulette-button");
     const resultado = document.getElementById("podcast-roulette-result");
     const placeholder = document.getElementById("podcast-roulette-placeholder");
-    const player = document.getElementById("podcast-audio-player");
-
     if (!resultado || !botao) return;
 
     roletaEmAndamento = true;
@@ -4898,23 +4925,17 @@ function sortearEpisodioPodcast() {
 
         resultado.append(capa, data, descricao);
 
-        if (episodioEscolhido.episode_url) {
-            const link = document.createElement("a");
+        const link = document.createElement("a");
+        link.href = obterUrlSpotify(episodioEscolhido);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "podcast-roulette-link";
+        link.textContent = episodioEscolhido.spotify_episode_id
+            ? "Abrir episódio no Spotify"
+            : "Abrir podcast no Spotify";
+        resultado.append(link);
 
-            link.href = episodioEscolhido.episode_url;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.className = "podcast-roulette-link";
-            link.textContent = "Abrir episódio";
-
-            resultado.append(link);
-        }
-
-
-            if (player && episodioEscolhido.audio_url) {
-                player.src = episodioEscolhido.audio_url;
-                player.load();
-            }
+        atualizarPlayerSpotify(episodioEscolhido);
 
             botao.disabled = false;
             botao.textContent = "Sortear novamente";

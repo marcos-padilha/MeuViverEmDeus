@@ -98,9 +98,15 @@ async function garantirPerfil() {
     const user = userData?.user;
     if (!user) throw new Error("Não foi possível identificar sua conta.");
 
-    const respostaPerfil = await requisicao("profile-get");
-    if (respostaPerfil?.profile) {
-        perfilAtual = respostaPerfil.profile;
+    const { data: existente, error: consultaError } = await supabaseClient
+        .from("profiles")
+        .select("id, username, display_name, created_at, updated_at")
+        .eq("id", user.id)
+        .maybeSingle();
+    if (consultaError) throw consultaError;
+
+    if (existente) {
+        perfilAtual = existente;
         atualizarPainelPerfil(perfilAtual);
         return perfilAtual;
     }
@@ -112,14 +118,22 @@ async function garantirPerfil() {
         ? usernamePreferido
         : gerarUsernameAlternativo("usuario", user.id);
 
+    const salvar = async (username) => {
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .upsert({ id: user.id, username, display_name: nome, updated_at: new Date().toISOString() }, { onConflict: "id" })
+            .select("id, username, display_name, created_at, updated_at")
+            .single();
+        if (error) throw error;
+        return data;
+    };
+
     try {
-        const criado = await requisicao("profile-update", { username: usernameInicial, display_name: nome });
-        perfilAtual = criado?.profile || { id: user.id, username: usernamePreferido, display_name: nome };
+        perfilAtual = await salvar(usernameInicial);
     } catch (error) {
         if (!erroUsernameDuplicado(error)) throw error;
         const usernameAlternativo = gerarUsernameAlternativo(usernamePreferido, user.id);
-        const criado = await requisicao("profile-update", { username: usernameAlternativo, display_name: nome });
-        perfilAtual = criado?.profile || { id: user.id, username: usernameAlternativo, display_name: nome };
+        perfilAtual = await salvar(usernameAlternativo);
         window.dispatchEvent(new CustomEvent("nosso-viver:profile-username-adjusted", {
             detail: { username: usernameAlternativo }
         }));
@@ -159,8 +173,8 @@ async function criarConta({ display_name, username, email, password }) {
     if (error) throw error;
     currentSession = data.session;
     if (currentSession?.access_token) {
-        const profile = await garantirPerfil();
-        return { signedIn: true, profile };
+        garantirPerfil().catch((error) => console.warn("Conta autenticada; perfil será sincronizado depois:", error));
+        return { signedIn: true, profile: null };
     }
     return { signedIn: false };
 }
@@ -203,21 +217,30 @@ async function atualizarPerfil({ username, display_name }) {
     if (nomeExibicao.length < 1 || nomeExibicao.length > 80) {
         throw new Error("O nome de exibição deve ter entre 1 e 80 caracteres.");
     }
-    try {
-        const resultado = await requisicao("profile-update", {
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    if (!userData?.user?.id) throw new Error("Sua sessão expirou. Entre novamente.");
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .upsert({
+            id: userData.user.id,
             username: nomeUsuario,
-            display_name: nomeExibicao
-        });
-        perfilAtual = resultado?.profile || { ...perfilAtual, username: nomeUsuario, display_name: nomeExibicao };
-        atualizarPainelPerfil(perfilAtual);
-        window.dispatchEvent(new CustomEvent("nosso-viver:profile-updated", { detail: perfilAtual }));
-        return perfilAtual;
-    } catch (error) {
+            display_name: nomeExibicao,
+            updated_at: new Date().toISOString()
+        }, { onConflict: "id" })
+        .select("id, username, display_name, created_at, updated_at")
+        .single();
+    if (error) {
         if (erroUsernameDuplicado(error)) {
             throw new Error("Esse nome de usuário já está sendo utilizado. Escolha outro.");
         }
         throw error;
     }
+    perfilAtual = data;
+    atualizarPainelPerfil(perfilAtual);
+    window.dispatchEvent(new CustomEvent("nosso-viver:profile-updated", { detail: perfilAtual }));
+    return perfilAtual;
 }
 
 function atualizarPainelPerfil(profile) {

@@ -1,7 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders as supabaseCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { ApiClient, BibleClient } from "npm:@youversion/platform-core";
-import "npm:jsdom@26"; // Necessário para a transformação HTML do SDK no runtime do servidor.
 
 type Json = Record<string, any>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -652,42 +650,23 @@ Deno.serve(async (req: Request) => {
         if (typeof passageId !== "string" || !/^[A-Z0-9]{3}\.\d+(?:\.\d+(?:-\d+)?)?$/.test(passageId)) return fail("Referência bíblica inválida.");
         const api = new ApiClient({ appKey });
         const bible = new BibleClient(api);
-
-        // Este método oficial devolve HTML transformado/sanitizado, atribuição
-        // atual da versão, folhas de estilo e atributos do container juntos.
-        // O front-end já sabe instalar esses estilos e aplicar os atributos.
-        let displayTimer: number | undefined;
-        const display = await Promise.race([
-          bible.getPassageDisplay({
-            versionId: bibleId,
-            passageId,
-            includeHeadings: true,
-            includeNotes: true,
-          }),
-          new Promise((_, reject) => {
-            displayTimer = setTimeout(() => reject(new Error("YouVersion timeout")), 24000);
-          }),
-        ]).finally(() => {
-          if (displayTimer !== undefined) clearTimeout(displayTimer);
-        }) as Json;
-
-        const attribution = typeof display?.attribution?.text === "string"
-          ? display.attribution.text.trim()
-          : "";
-        if (!display?.html || !attribution) {
-          return reply({ error: "A YouVersion não retornou o conteúdo e a atribuição obrigatória desta versão." }, 502, headers);
-        }
-
+        const passagePromise = bible.getPassage(bibleId, passageId, "html", true, true, false);
+        let passageTimer: number | undefined;
+        const passage = await Promise.race([
+          passagePromise,
+          new Promise((_, reject) => { passageTimer = setTimeout(() => reject(new Error("YouVersion timeout")), 14000); }),
+        ]).finally(() => { if (passageTimer !== undefined) clearTimeout(passageTimer); }) as Json;
+        const versionResponse = await fetch(`https://api.youversion.com/v1/bibles/${bibleId}`, { headers: { "X-YVP-App-Key": appKey, Accept: "application/json" }, signal: controller.signal });
+        if (!versionResponse.ok) return reply({ error: "Não foi possível carregar a atribuição da versão bíblica.", status: versionResponse.status }, 502, headers);
+        const version = await versionResponse.json();
+        const attribution = typeof version.copyright === "string" ? version.copyright.trim() : typeof version.promotional_content === "string" ? version.promotional_content.trim() : "";
+        if (!attribution) return reply({ error: "A atribuição da versão bíblica não foi fornecida pela YouVersion." }, 502, headers);
         return reply({
           success: true,
-          passage: {
-            id: passageId,
-            reference: display.reference || passageId,
-            content: display.html,
-          },
+          passage: { id: passageId, reference: passage.reference || passageId, content: passage.content },
           attribution,
-          stylesheets: Array.isArray(display.stylesheets) ? display.stylesheets : [],
-          containerAttributes: display.containerAttributes && typeof display.containerAttributes === "object" ? display.containerAttributes : {},
+          stylesheets: Array.isArray(passage.stylesheets) ? passage.stylesheets : [],
+          containerAttributes: passage.containerAttributes && typeof passage.containerAttributes === "object" ? passage.containerAttributes : {},
         }, 200, headers);
       } catch (error) {
         console.error("YouVersion request failed", error);
@@ -711,6 +690,15 @@ Deno.serve(async (req: Request) => {
             audio_url: xmlAttr(item,"enclosure","url"),
             image_url: xmlAttr(item,"itunes:image","href") || xmlAttr(xml,"itunes:image","href"),
             episode_url: xmlTag(item,"link"),
+            guid: xmlTag(item,"guid"),
+            spotify_episode_id: (() => {
+              const candidates = [xmlTag(item,"guid"), xmlTag(item,"link")].filter((v): v is string => Boolean(v));
+              for (const candidate of candidates) {
+                const match = candidate.match(/(?:open\.spotify\.com\/episode\/|spotify:episode:)([A-Za-z0-9]{22})/i);
+                if (match) return match[1];
+              }
+              return null;
+            })(),
           };
         });
         if (!items.length) return reply({ error: "O feed não contém episódios." }, 502, headers);
