@@ -1,5 +1,4 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { ApiClient, BibleClient } from "npm:@youversion/platform-core";
 
 type Json = Record<string, any>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -603,25 +602,48 @@ Deno.serve(async (req: Request) => {
         }
         const passageId = body.passageId;
         if (typeof passageId !== "string" || !/^[A-Z0-9]{3}\.\d+(?:\.\d+(?:-\d+)?)?$/.test(passageId)) return fail("Referência bíblica inválida.");
-        const api = new ApiClient({ appKey });
-        const bible = new BibleClient(api);
-        const passagePromise = bible.getPassage(bibleId, passageId, "html", true, true, false);
-        let passageTimer: number | undefined;
-        const passage = await Promise.race([
-          passagePromise,
-          new Promise((_, reject) => { passageTimer = setTimeout(() => reject(new Error("YouVersion timeout")), 14000); }),
-        ]).finally(() => { if (passageTimer !== undefined) clearTimeout(passageTimer); }) as Json;
-        const versionResponse = await fetch(`https://api.youversion.com/v1/bibles/${bibleId}`, { headers: { "X-YVP-App-Key": appKey, Accept: "application/json" }, signal: controller.signal });
-        if (!versionResponse.ok) return reply({ error: "Não foi possível carregar a atribuição da versão bíblica.", status: versionResponse.status }, 502, headers);
-        const version = await versionResponse.json();
+
+        // REST API oficial: evita depender da assinatura interna do SDK e mantém
+        // a App Key exclusivamente nos secrets da Edge Function.
+        const passageUrl = new URL(`https://api.youversion.com/v1/bibles/${bibleId}/passages/${encodeURIComponent(passageId)}`);
+        passageUrl.searchParams.set("format", "html");
+        passageUrl.searchParams.set("include_headings", "true");
+        passageUrl.searchParams.set("include_notes", "true");
+
+        const apiHeaders = { "X-YVP-App-Key": appKey, Accept: "application/json" };
+        const [passageResponse, versionResponse] = await Promise.all([
+          fetch(passageUrl, { headers: apiHeaders, signal: controller.signal }),
+          fetch(`https://api.youversion.com/v1/bibles/${bibleId}`, { headers: apiHeaders, signal: controller.signal }),
+        ]);
+
+        if (!passageResponse.ok) {
+          const providerBody = await passageResponse.text().catch(() => "");
+          console.error("YouVersion passage API error", passageResponse.status, providerBody.slice(0, 1000));
+          return reply({ error: passageResponse.status === 403
+            ? "A YouVersion não autorizou o acesso à NVI. Verifique a licença da versão para este aplicativo."
+            : passageResponse.status === 401
+              ? "A YouVersion não reconheceu a App Key configurada."
+              : `A YouVersion não conseguiu carregar esta passagem (HTTP ${passageResponse.status}).`, status: passageResponse.status }, 502, headers);
+        }
+        if (!versionResponse.ok) {
+          const providerBody = await versionResponse.text().catch(() => "");
+          console.error("YouVersion bible metadata API error", versionResponse.status, providerBody.slice(0, 1000));
+          return reply({ error: `Não foi possível carregar os dados da versão bíblica (HTTP ${versionResponse.status}).`, status: versionResponse.status }, 502, headers);
+        }
+
+        const [passage, version] = await Promise.all([passageResponse.json(), versionResponse.json()]);
         const attribution = typeof version.copyright === "string" ? version.copyright.trim() : typeof version.promotional_content === "string" ? version.promotional_content.trim() : "";
+        if (typeof passage.content !== "string" || !passage.content.trim()) {
+          return reply({ error: "A YouVersion retornou uma passagem sem conteúdo." }, 502, headers);
+        }
         if (!attribution) return reply({ error: "A atribuição da versão bíblica não foi fornecida pela YouVersion." }, 502, headers);
+
         return reply({
           success: true,
-          passage: { id: passageId, reference: passage.reference || passageId, content: passage.content },
+          passage: { id: passage.id || passageId, reference: passage.reference || passageId, content: passage.content },
           attribution,
-          stylesheets: Array.isArray(passage.stylesheets) ? passage.stylesheets : [],
-          containerAttributes: passage.containerAttributes && typeof passage.containerAttributes === "object" ? passage.containerAttributes : {},
+          stylesheets: [{ kind: "bible", rel: "stylesheet", href: "https://cdn.youversion.com/platform/1/bible.css" }],
+          containerAttributes: {},
         }, 200, headers);
       } catch (error) {
         console.error("YouVersion request failed", error);
@@ -645,6 +667,15 @@ Deno.serve(async (req: Request) => {
             audio_url: xmlAttr(item,"enclosure","url"),
             image_url: xmlAttr(item,"itunes:image","href") || xmlAttr(xml,"itunes:image","href"),
             episode_url: xmlTag(item,"link"),
+            guid: xmlTag(item,"guid"),
+            spotify_episode_id: (() => {
+              const candidates = [xmlTag(item,"guid"), xmlTag(item,"link")].filter((v): v is string => Boolean(v));
+              for (const candidate of candidates) {
+                const match = candidate.match(/(?:open\.spotify\.com\/episode\/|spotify:episode:)([A-Za-z0-9]{22})/i);
+                if (match) return match[1];
+              }
+              return null;
+            })(),
           };
         });
         if (!items.length) return reply({ error: "O feed não contém episódios." }, 502, headers);

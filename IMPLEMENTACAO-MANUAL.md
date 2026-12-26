@@ -22,7 +22,7 @@ O arquivo é idempotente para as três políticas com os nomes exatos usados nel
 
 ## 3. Conferir as políticas de `profiles`
 
-O arquivo existente `nosso-viver-independent-work/supabase/profiles-rls-login.sql` já habilita RLS e cria SELECT, INSERT e UPDATE para o próprio `id`. Confira se ele já foi aplicado e se não há políticas permissivas adicionais. Não é necessário executar novamente se o estado remoto já estiver correto.
+O login não depende da tabela `profiles`. Para habilitar a criação e edição do perfil em segundo plano, o arquivo `nosso-viver-independent-work/supabase/profiles-rls-login.sql` precisa estar aplicado, com SELECT, INSERT e UPDATE limitados ao próprio `id`. Confira as políticas existentes antes de executar.
 
 ## 4. Confirmar URLs de autenticação
 
@@ -68,7 +68,8 @@ const theme = window.UserPreferences.get("theme", "light");
 
 ## 8. O que não foi alterado
 
-- Nenhuma Edge Function foi reescrita ou publicada.
+- O login e a manutenção do perfil foram desacoplados da Edge Function `nosso-viver`; a autenticação usa diretamente o Supabase Auth.
+- Nenhuma Edge Function foi publicada.
 - Nenhuma tabela ou coluna foi criada/alterada.
 - Nenhuma política remota foi executada.
 - Nenhuma chave/segredo foi alterada.

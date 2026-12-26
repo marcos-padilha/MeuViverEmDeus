@@ -814,6 +814,33 @@
     letter-spacing: 0.08em;
 }
 
+.bible-reading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bible-youversion-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color, #ded8cf);
+    border-radius: 20px;
+    color: var(--text-color, #4d463d);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.bible-youversion-link:hover {
+    background: rgba(165, 139, 100, 0.12);
+    border-color: var(--accent-color, #a58b64);
+}
+
 .bible-passage-content {
     padding: 30px 0;
     font-family: var(--font-reading, Georgia, serif);
