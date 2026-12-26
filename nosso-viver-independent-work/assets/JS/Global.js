@@ -91,6 +91,8 @@ function erroUsernameDuplicado(error) {
 }
 
 async function garantirPerfil() {
+    // O perfil é complementar à autenticação. Ele é consultado diretamente
+    // no Postgres com o JWT da sessão, sem depender da Edge Function.
     const { data: userData, error: userError } = await supabaseClient.auth.getUser();
     if (userError) throw userError;
     const user = userData?.user;
@@ -137,8 +139,7 @@ async function fazerLogin(email, password) {
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw error;
     currentSession = data.session;
-    if (!currentSession?.access_token) throw new Error("Não foi possível iniciar sua sessão.");
-    await garantirPerfil();
+    if (!currentSession?.access_token) throw new Error("O Supabase não retornou uma sessão válida.");
     return true;
 }
 
@@ -386,7 +387,10 @@ function configurarTelasAuth() {
             window.dispatchEvent(new CustomEvent("nosso-viver:authenticated"));
         } catch (error) {
             console.error("Erro no login:", error);
-            informarAuth("auth-login-form", error.message || "Não foi possível entrar. Confira seus dados e tente novamente.");
+            const mensagem = /failed to fetch|networkerror|fetch failed/i.test(String(error?.message || ""))
+                ? "Não foi possível alcançar o serviço de autenticação do Supabase. Verifique a URL do projeto, a conexão e se o projeto está ativo."
+                : (error.message || "Não foi possível entrar. Confira seus dados e tente novamente.");
+            informarAuth("auth-login-form", mensagem);
         } finally { button.disabled = false; button.textContent = "Entrar"; }
     });
 
@@ -528,8 +532,8 @@ async function iniciarAutenticacao() {
             return false;
         }
         if (!entrou) { mostrarTelaAuth("home"); return false; }
-        await garantirPerfil();
         definirEstadoAutenticado(true);
+        garantirPerfil().catch((error) => console.warn("Sessão válida; perfil não pôde ser carregado:", error));
         return true;
     } catch (error) {
         console.error("Falha ao iniciar autenticação:", error);
