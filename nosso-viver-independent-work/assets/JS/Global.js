@@ -554,6 +554,10 @@ async function requisicao(action, dados = {}) {
             resultado.error || resultado.message || `Erro HTTP ${resposta.status}`
         );
         erroResposta.status = resposta.status;
+        erroResposta.code = resultado.code || null;
+        erroResposta.action = resultado.action || action;
+        erroResposta.details = resultado.details || null;
+        erroResposta.hint = resultado.hint || null;
         if (resposta.status === 401) {
             await supabaseClient.auth.signOut({ scope: "local" }).catch(() => {});
             limparSessao();
