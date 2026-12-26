@@ -166,6 +166,77 @@
     margin: 0;
 }
 
+
+/* Conta individual */
+.sidebar-account {
+    margin-top: 22px;
+    padding: 13px;
+    border: 1px solid rgba(49, 91, 112, .12);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .68);
+}
+.sidebar-account-label {
+    margin: 0 0 7px;
+    color: #71858c;
+    font: 800 9px 'Nunito Sans', sans-serif;
+    letter-spacing: 1.5px;
+}
+.sidebar-account > strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #294653;
+    font: 700 14px 'Nunito Sans', sans-serif;
+}
+.sidebar-account > small {
+    display: block;
+    margin-top: 3px;
+    color: #71858c;
+    font: 600 11px 'Nunito Sans', sans-serif;
+}
+.sidebar-account-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+}
+.sidebar-account-actions button {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 9px;
+    border: 1px solid rgba(49, 91, 112, .2);
+    border-radius: 8px;
+    background: #fff;
+    color: #315b70;
+    font: 700 10px 'Nunito Sans', sans-serif;
+    cursor: pointer;
+}
+.sidebar-account-actions button:hover { background: #edf3f1; }
+.sidebar-account-actions button:disabled { opacity: .6; cursor: wait; }
+.account-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 12px;
+}
+.account-profile-form[hidden] { display: none !important; }
+.account-profile-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #415a61;
+    font: 700 10px 'Nunito Sans', sans-serif;
+}
+.account-profile-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #ccd8d7;
+    border-radius: 7px;
+    background: #fff;
+    color: #263f4a;
+    font: 400 12px 'Nunito Sans', sans-serif;
+}
+.account-profile-form .auth-status { font-size: 10px; }
+
 /* ==========================================
    PÁGINA INTERNA
 ========================================== */

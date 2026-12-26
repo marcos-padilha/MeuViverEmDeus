@@ -43,6 +43,8 @@ let tipoOracaoReflexao = "prayer";
 let oracoesReflexoesCarregando = false;
 let oracaoReflexaoSalvando = false;
 let versiculoDoDiaCarregando = false;
+let aplicacaoConfigurada = false;
+let aplicacaoInicializando = null;
 
 async function obterIndiceBiblia() {
     // Reutiliza o índice se ele já estiver carregado.
@@ -4641,17 +4643,51 @@ statusElemento.textContent =
 }
 
 
-async function iniciarPagina() {
-    // Reutiliza a autenticação e o tema já definidos em Global.js.
-    const entrou = await iniciarAutenticacao();
+async function inicializarAplicacaoAutenticada() {
+    if (aplicacaoConfigurada) return true;
+    if (aplicacaoInicializando) return aplicacaoInicializando;
 
-    if (!entrou) return;
+    aplicacaoInicializando = (async () => {
+        try {
+            if (window.UserPreferences) {
+                try {
+                    await window.UserPreferences.load();
+                } catch (error) {
+                    // Preferências são complementares; uma falha não deve bloquear o aplicativo.
+                    console.warn("Não foi possível carregar as preferências do usuário:", error);
+                }
+            }
 
-    configurarNavegacao();
-    configurarCompartilhandoPalavra();
-    carregarVersiculoDoDia();
-    console.log("Nosso Viver em Deus iniciado com sucesso.");
+            configurarNavegacao();
+            configurarCompartilhandoPalavra();
+            carregarVersiculoDoDia();
+            aplicacaoConfigurada = true;
+            console.log("Nosso Viver em Deus iniciado com sucesso.");
+            return true;
+        } catch (error) {
+            aplicacaoConfigurada = false;
+            console.error("Falha ao inicializar o Nosso Viver em Deus:", error);
+            return false;
+        } finally {
+            aplicacaoInicializando = null;
+        }
+    })();
+
+    return aplicacaoInicializando;
 }
+
+async function iniciarPagina() {
+    // Reutiliza a autenticação centralizada em Global.js.
+    const entrou = await iniciarAutenticacao();
+    if (!entrou) return;
+    await inicializarAplicacaoAutenticada();
+}
+
+// O login/cadastro ocorre depois que a página já foi carregada.
+// Este listener inicializa a aplicação sem exigir um reload manual.
+window.addEventListener("nosso-viver:authenticated", () => {
+    inicializarAplicacaoAutenticada();
+});
 
 async function carregarEpisodioMaisRecente() {
     if (podcastCarregado || podcastCarregando) return;
