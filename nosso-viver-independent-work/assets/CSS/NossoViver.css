@@ -4747,3 +4747,143 @@
         flex: 1;
     }
 }
+
+/* =====================================================
+   MODAL — ADICIONAR ESTUDOS EXISTENTES À PREGAÇÃO
+===================================================== */
+
+.modal-overlay:has(.modal-content input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.modal-content:has(input[type="checkbox"]) {
+    width: min(560px, 94vw);
+    max-height: 85vh;
+    overflow-y: auto;
+    margin: auto;
+    padding: 28px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.16);
+}
+
+/* Título e descrição */
+
+.modal-content:has(input[type="checkbox"]) h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #315b55;
+    font-size: 23px;
+}
+
+.modal-content:has(input[type="checkbox"]) p {
+    text-align: center;
+    color: #777;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+/* Pesquisa */
+
+.modal-content:has(input[type="checkbox"]) input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 16px;
+    border: 1px solid #dedede;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-size: 15px;
+}
+
+/* Seleção do caderno */
+
+.modal-content:has(input[type="checkbox"]) select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    margin: 0 0 22px;
+    border: 1px solid #d9e2df;
+    border-radius: 12px;
+    background-color: #f7faf9;
+    color: #315b55;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Área dos estudos */
+
+.modal-content:has(input[type="checkbox"]) label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    margin: 8px 0;
+    border: 1px solid #e5e9e7;
+    border-radius: 12px;
+    background: #fafcfb;
+    color: #354a45;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.modal-content:has(input[type="checkbox"]) label:has(input[type="checkbox"]):hover {
+    background: #f0f6f4;
+    border-color: #a9c4ba;
+}
+
+/* Checkbox */
+
+.modal-content:has(input[type="checkbox"]) input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: #315b55;
+    cursor: pointer;
+}
+
+/* Item selecionado */
+
+.modal-content:has(input[type="checkbox"]) label:has(input[type="checkbox"]:checked) {
+    background: #edf5f1;
+    border-color: #789f91;
+    color: #315b55;
+    font-weight: 600;
+}
+
+/* Separação dos botões */
+
+.modal-content:has(input[type="checkbox"]) .modal-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e8ecea;
+    flex-wrap: wrap;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+    .modal-content:has(input[type="checkbox"]) {
+        width: 94%;
+        padding: 22px 18px;
+    }
+
+    .modal-content:has(input[type="checkbox"]) .modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .modal-content:has(input[type="checkbox"]) .modal-footer button {
+        width: 100%;
+    }
+}
