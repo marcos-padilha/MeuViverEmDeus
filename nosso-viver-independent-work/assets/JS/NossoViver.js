@@ -47,7 +47,6 @@ let aplicacaoConfigurada = false;
 let aplicacaoInicializando = null;
 
 const SPOTIFY_SHOW_URL = "https://open.spotify.com/show/0SIvDrNg2i4PK3937GvQEP";
-const SPOTIFY_SHOW_EMBED_URL = "https://open.spotify.com/embed/show/0SIvDrNg2i4PK3937GvQEP?utm_source=generator";
 
 function obterUrlSpotify(episodio = null) {
     const id = String(episodio?.spotify_episode_id || "").trim();
@@ -56,19 +55,70 @@ function obterUrlSpotify(episodio = null) {
         : SPOTIFY_SHOW_URL;
 }
 
+/**
+ * O elemento HTML <audio> precisa receber o arquivo de áudio do RSS
+ * (enclosure/audio_url), não uma URL /embed do Spotify, que entrega HTML.
+ * A reprodução continua iniciada pelo usuário através dos controles nativos.
+ */
 function atualizarPlayerSpotify(episodio = null) {
     const player = document.getElementById("spotify-show-player");
-    if (!player) return;
+    const status = document.getElementById("podcast-status");
+    if (!player) return false;
 
-    const id = String(episodio?.spotify_episode_id || "").trim();
-    const url = /^[A-Za-z0-9]{22}$/.test(id)
-        ? `https://open.spotify.com/embed/episode/${id}?utm_source=generator`
-        : SPOTIFY_SHOW_EMBED_URL;
+    if (player.dataset.audioEventsConfigured !== "true") {
+        player.addEventListener("playing", () => {
+            if (status) status.textContent = "";
+        });
 
-    if (player.dataset.currentUrl !== url) {
-        player.src = url;
-        player.dataset.currentUrl = url;
+        player.addEventListener("waiting", () => {
+            if (status) status.textContent = "Carregando áudio...";
+        });
+
+        player.addEventListener("error", () => {
+            if (status) {
+                const code = player.error?.code;
+                const detail = code === 4
+                    ? "O formato ou endereço do áudio não é compatível."
+                    : "Não foi possível carregar o áudio deste episódio.";
+                status.textContent = `${detail} Você ainda pode abrir o podcast no Spotify.`;
+            }
+        });
+
+        player.dataset.audioEventsConfigured = "true";
     }
+
+    const audioUrl = String(episodio?.audio_url || "").trim();
+    let parsedUrl;
+
+    try {
+        parsedUrl = new URL(audioUrl);
+    } catch {
+        parsedUrl = null;
+    }
+
+    if (
+        !parsedUrl ||
+        !["https:", "http:"].includes(parsedUrl.protocol)
+    ) {
+        player.pause();
+        player.removeAttribute("src");
+        delete player.dataset.currentUrl;
+        player.load();
+
+        if (status) {
+            status.textContent = "O feed não forneceu um arquivo de áudio direto para este episódio. Use o link para abrir o podcast no Spotify.";
+        }
+        return false;
+    }
+
+    if (player.dataset.currentUrl !== parsedUrl.href) {
+        player.pause();
+        player.src = parsedUrl.href;
+        player.dataset.currentUrl = parsedUrl.href;
+        player.load();
+    }
+
+    return true;
 }
 
 async function obterIndiceBiblia() {
@@ -2120,51 +2170,216 @@ function selecionarLivro(livroId) {
 
 
 
-async function renderizarReferenciasNavegaveis(container, valor) {
-    const raw = String(valor || "");
-    await obterIndiceBiblia();
-    const pattern = /\b([A-Z0-9]{3})\.(\d+)\.(\d+)(?:-(\d+))?\b/g;
-    const matches = [...raw.matchAll(pattern)].filter(match =>
-        bibleIndex?.books?.some(book => book.id === match[1])
+const CROSS_REFERENCE_BOOK_IDS = {
+    gen: "GEN", genesis: "GEN",
+    ex: "EXO", exod: "EXO", exodus: "EXO",
+    lev: "LEV", leviticus: "LEV",
+    num: "NUM", numbers: "NUM",
+    deut: "DEU", deuteronomy: "DEU",
+    josh: "JOS", joshua: "JOS",
+    judg: "JDG", judges: "JDG",
+    ruth: "RUT", rut: "RUT",
+    "1 sam": "1SA", "1 samuel": "1SA", "i samuel": "1SA",
+    "2 sam": "2SA", "2 samuel": "2SA", "ii samuel": "2SA",
+    "1 kgs": "1KI", "1 kings": "1KI", "i kings": "1KI",
+    "2 kgs": "2KI", "2 kings": "2KI", "ii kings": "2KI",
+    "1 chr": "1CH", "1 chron": "1CH", "1 chronicles": "1CH",
+    "2 chr": "2CH", "2 chron": "2CH", "2 chronicles": "2CH",
+    ezra: "EZR", ezr: "EZR",
+    neh: "NEH", nehemiah: "NEH",
+    esth: "EST", esther: "EST",
+    job: "JOB",
+    ps: "PSA", psa: "PSA", psalm: "PSA", psalms: "PSA",
+    prov: "PRO", proverbs: "PRO",
+    eccl: "ECC", ecclesiastes: "ECC",
+    song: "SNG", "song of songs": "SNG", "song of solomon": "SNG", sos: "SNG",
+    isa: "ISA", isaiah: "ISA",
+    jer: "JER", jeremiah: "JER",
+    lam: "LAM", lamentations: "LAM",
+    ezek: "EZK", ezekiel: "EZK",
+    dan: "DAN", daniel: "DAN",
+    hos: "HOS", hosea: "HOS",
+    joel: "JOL", jol: "JOL",
+    amos: "AMO", amo: "AMO",
+    obad: "OBA", obadiah: "OBA",
+    jonah: "JON", jon: "JON",
+    mic: "MIC", micah: "MIC",
+    nah: "NAM", nahum: "NAM",
+    hab: "HAB", habakkuk: "HAB",
+    zeph: "ZEP", zephaniah: "ZEP",
+    hag: "HAG", haggai: "HAG",
+    zech: "ZEC", zechariah: "ZEC",
+    mal: "MAL", malachi: "MAL",
+    matt: "MAT", matthew: "MAT",
+    mark: "MRK", mk: "MRK",
+    luke: "LUK", lk: "LUK",
+    john: "JHN", jn: "JHN",
+    acts: "ACT", acts: "ACT",
+    rom: "ROM", romans: "ROM",
+    "1 cor": "1CO", "1 corinthians": "1CO",
+    "2 cor": "2CO", "2 corinthians": "2CO",
+    gal: "GAL", galatians: "GAL",
+    eph: "EPH", ephesians: "EPH",
+    phil: "PHP", philippians: "PHP",
+    col: "COL", colossians: "COL",
+    "1 thess": "1TH", "1 thessalonians": "1TH",
+    "2 thess": "2TH", "2 thessalonians": "2TH",
+    "1 tim": "1TI", "1 timothy": "1TI",
+    "2 tim": "2TI", "2 timothy": "2TI",
+    titus: "TIT", tit: "TIT",
+    phlm: "PHM", philemon: "PHM", phm: "PHM",
+    heb: "HEB", hebrews: "HEB",
+    jas: "JAS", james: "JAS",
+    "1 pet": "1PE", "1 peter": "1PE",
+    "2 pet": "2PE", "2 peter": "2PE",
+    "1 john": "1JN", "1 jn": "1JN",
+    "2 john": "2JN", "2 jn": "2JN",
+    "3 john": "3JN", "3 jn": "3JN",
+    jude: "JUD", jud: "JUD",
+    rev: "REV", revelation: "REV"
+};
+
+function normalizarNomeLivroReferencia(valor) {
+    return String(valor || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\./g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function resolverLivroReferencia(nome) {
+    const normalizado = normalizarNomeLivroReferencia(nome);
+    const codigo = CROSS_REFERENCE_BOOK_IDS[normalizado];
+
+    if (codigo) {
+        const encontrado = bibleIndex?.books?.find(
+            livro => String(livro.id).toUpperCase() === codigo
+        );
+        if (encontrado) return encontrado;
+    }
+
+    return bibleIndex?.books?.find(livro => {
+        const valores = [
+            livro.id,
+            livro.title,
+            livro.name,
+            livro.abbreviation,
+            livro.localized_title,
+            livro.localized_abbreviation
+        ];
+
+        return valores.some(
+            valor => normalizarNomeLivroReferencia(valor) === normalizado
+        );
+    }) || null;
+}
+
+function interpretarReferenciaCruzada(valor) {
+    const raw = String(valor || "").trim();
+    if (!raw) return null;
+
+    // Formato interno usado anteriormente: GEN.1.1 ou GEN.1.1-3.
+    let match = raw.match(
+        /^([A-Z0-9]{3})\.(\d+)\.(\d+)(?:-(\d+))?$/i
     );
 
-    if (!matches.length) {
-        container.textContent = raw || "Referência relacionada não informada.";
+    if (match) {
+        const livro = resolverLivroReferencia(match[1]);
+        if (!livro) return null;
+
+        return {
+            book: livro.id,
+            chapter: Number(match[2]),
+            verse: Number(match[3]),
+            label: `${livro.title || match[1]} ${match[2]}:${match[3]}${match[4] ? `–${match[4]}` : ""}`
+        };
+    }
+
+    // Formato publicado pelo dataset: Prov 8:22-24, 1 John 1:1 etc.
+    match = raw.match(
+        /^(.+?)\s+(\d+):(\d+)(?:\s*[-–]\s*(?:(\d+):)?(\d+))?$/i
+    );
+
+    if (!match) return null;
+
+    const livro = resolverLivroReferencia(match[1]);
+    if (!livro) return null;
+
+    const chapter = Number(match[2]);
+    const verse = Number(match[3]);
+    const endChapter = match[4] ? Number(match[4]) : chapter;
+    const endVerse = match[5] ? Number(match[5]) : null;
+
+    if (
+        !Number.isInteger(chapter) || chapter < 1 ||
+        !Number.isInteger(verse) || verse < 1 ||
+        !Number.isInteger(endChapter) || endChapter < chapter ||
+        (endVerse !== null && (!Number.isInteger(endVerse) || endVerse < 1))
+    ) {
+        return null;
+    }
+
+    const rangeLabel = endVerse === null
+        ? ""
+        : endChapter === chapter
+            ? `–${endVerse}`
+            : `–${endChapter}:${endVerse}`;
+
+    return {
+        book: livro.id,
+        chapter,
+        verse,
+        label: `${livro.title || match[1]} ${chapter}:${verse}${rangeLabel}`
+    };
+}
+
+async function renderizarReferenciasNavegaveis(container, valor) {
+    const raw = String(valor || "").trim();
+    await obterIndiceBiblia();
+
+    if (!raw) {
+        container.textContent = "Referência relacionada não informada.";
         return;
     }
 
-    let cursor = 0;
-    matches.forEach(match => {
-        const start = match.index ?? 0;
-        const end = start + match[0].length;
-        if (start > cursor) {
-            container.appendChild(document.createTextNode(raw.slice(cursor, start)));
+    // O dataset pode entregar várias passagens numa única string separada por |.
+    const partes = raw.split(/\s*[|;]\s*/).filter(Boolean);
+    let renderizouBotao = false;
+
+    partes.forEach((parte, index) => {
+        if (index > 0) container.appendChild(document.createTextNode(" · "));
+
+        const referencia = interpretarReferenciaCruzada(parte);
+        if (!referencia) {
+            container.appendChild(document.createTextNode(parte));
+            return;
         }
 
-        const book = bibleIndex.books.find(item => item.id === match[1]);
         const button = document.createElement("button");
         button.type = "button";
         button.className = "bible-cross-reference-link";
-        button.textContent = `${book?.title || match[1]} ${match[2]}:${match[3]}${match[4] ? `–${match[4]}` : ""}`;
-        button.title = `Abrir ${button.textContent}`;
+        button.textContent = referencia.label;
+        button.title = `Abrir ${referencia.label}`;
         button.addEventListener("click", async () => {
             await carregarIndiceBiblia();
             navegarPara("biblia");
             await abrirReferenciaCruzada({
-                book: match[1],
-                chapter: Number(match[2]),
-                verse: Number(match[3])
+                book: referencia.book,
+                chapter: referencia.chapter,
+                verse: referencia.verse
             });
         });
+
         container.appendChild(button);
-        cursor = end;
+        renderizouBotao = true;
     });
 
-    if (cursor < raw.length) {
-        container.appendChild(document.createTextNode(raw.slice(cursor)));
+    if (!renderizouBotao && !container.textContent.trim()) {
+        container.textContent = raw;
     }
 }
-
 
 async function carregarReferenciasVersiculo(book, chapter, verse, painel) {
     const chave = `${book}.${chapter}.${verse}`;
@@ -2212,6 +2427,14 @@ async function carregarReferenciasVersiculo(book, chapter, verse, painel) {
             ancora.textContent = registro.source_reference || `${book}.${chapter}.${verse}`;
             const destino = document.createElement("p");
             destino.className = "bible-cross-reference-list";
+
+            if (registro.anchor_text) {
+                const textoAncora = document.createElement("span");
+                textoAncora.className = "bible-cross-reference-anchor-text";
+                textoAncora.textContent = `Trecho relacionado: ${registro.anchor_text} `;
+                bloco.appendChild(textoAncora);
+            }
+
             await renderizarReferenciasNavegaveis(destino, registro.target_reference);
             bloco.append(ancora, destino);
             if (registro.explanation) {
@@ -4822,7 +5045,7 @@ async function carregarEpisodioMaisRecente() {
             }
         }
 
-        atualizarPlayerSpotify(episodio);
+        const playerConfigurado = atualizarPlayerSpotify(episodio);
 
         if (link) {
             link.href = obterUrlSpotify(episodio);
@@ -4832,7 +5055,7 @@ async function carregarEpisodioMaisRecente() {
                 : "Abrir podcast no Spotify";
         }
 
-        if (status) status.textContent = "";
+        if (status && playerConfigurado) status.textContent = "";
 
         podcastCarregado = true;
 
