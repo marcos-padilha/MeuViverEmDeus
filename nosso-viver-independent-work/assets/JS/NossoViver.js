@@ -2095,6 +2095,52 @@ function selecionarLivro(livroId) {
 
 
 
+async function renderizarReferenciasNavegaveis(container, valor) {
+    const raw = String(valor || "");
+    await obterIndiceBiblia();
+    const pattern = /\b([A-Z0-9]{3})\.(\d+)\.(\d+)(?:-(\d+))?\b/g;
+    const matches = [...raw.matchAll(pattern)].filter(match =>
+        bibleIndex?.books?.some(book => book.id === match[1])
+    );
+
+    if (!matches.length) {
+        container.textContent = raw || "Referência relacionada não informada.";
+        return;
+    }
+
+    let cursor = 0;
+    matches.forEach(match => {
+        const start = match.index ?? 0;
+        const end = start + match[0].length;
+        if (start > cursor) {
+            container.appendChild(document.createTextNode(raw.slice(cursor, start)));
+        }
+
+        const book = bibleIndex.books.find(item => item.id === match[1]);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "bible-cross-reference-link";
+        button.textContent = `${book?.title || match[1]} ${match[2]}:${match[3]}${match[4] ? `–${match[4]}` : ""}`;
+        button.title = `Abrir ${button.textContent}`;
+        button.addEventListener("click", async () => {
+            await carregarIndiceBiblia();
+            navegarPara("biblia");
+            await abrirReferenciaCruzada({
+                book: match[1],
+                chapter: Number(match[2]),
+                verse: Number(match[3])
+            });
+        });
+        container.appendChild(button);
+        cursor = end;
+    });
+
+    if (cursor < raw.length) {
+        container.appendChild(document.createTextNode(raw.slice(cursor)));
+    }
+}
+
+
 async function carregarReferenciasVersiculo(book, chapter, verse, painel) {
     const chave = `${book}.${chapter}.${verse}`;
 
@@ -2133,7 +2179,7 @@ async function carregarReferenciasVersiculo(book, chapter, verse, painel) {
             return true;
         }
 
-        referencias.forEach(registro => {
+        for (const registro of referencias) {
             const bloco = document.createElement("div");
             bloco.className = "bible-cross-reference-group";
             const ancora = document.createElement("p");
@@ -2141,7 +2187,7 @@ async function carregarReferenciasVersiculo(book, chapter, verse, painel) {
             ancora.textContent = registro.source_reference || `${book}.${chapter}.${verse}`;
             const destino = document.createElement("p");
             destino.className = "bible-cross-reference-list";
-            destino.textContent = registro.target_reference || "Referência relacionada não informada.";
+            await renderizarReferenciasNavegaveis(destino, registro.target_reference);
             bloco.append(ancora, destino);
             if (registro.explanation) {
                 const explicacao = document.createElement("p");
@@ -2154,7 +2200,7 @@ async function carregarReferenciasVersiculo(book, chapter, verse, painel) {
                 bloco.appendChild(fonte);
             }
             painel.appendChild(bloco);
-        });
+        }
 
         return true;
 
@@ -2853,15 +2899,15 @@ async function consultarBibliotecaReferencias() {
             return;
         }
         status.textContent = `${resultado.references.length} registro(s) encontrado(s) para ${nomePassagem(book, chapter, verse)}.`;
-        resultado.references.forEach(registro => {
+        for (const registro of resultado.references) {
             const card = document.createElement("article");
             card.className = "cross-reference-card";
             const anchor = document.createElement("h3");
             anchor.textContent = registro.source_reference || nomePassagem(book, chapter, verse);
             card.appendChild(anchor);
             const target = document.createElement("p");
-            target.className = "cross-reference-group";
-            target.textContent = registro.target_reference || "Referência relacionada não informada.";
+            target.className = "cross-reference-group bible-cross-reference-list";
+            await renderizarReferenciasNavegaveis(target, registro.target_reference);
             card.appendChild(target);
             if (registro.explanation) {
                 const explanation = document.createElement("p");
@@ -2875,7 +2921,7 @@ async function consultarBibliotecaReferencias() {
                 card.appendChild(source);
             }
             results.appendChild(card);
-        });
+        }
     } catch (error) {
         status.textContent = error.message || "Ocorreu um erro ao consultar as referências.";
     } finally {

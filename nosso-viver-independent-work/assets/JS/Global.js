@@ -478,15 +478,45 @@ async function requisicao(action, dados = {}) {
         throw new Error("Sua sessão expirou. Entre novamente.");
     }
 
-    const resposta = await fetch(FUNCTION_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": `Bearer ${currentSession.access_token}`
-        },
-        body: JSON.stringify({ action, ...dados })
-    });
+    // Todas as abas usam este único transporte. O timeout evita estados de
+    // carregamento eternos; não repetimos automaticamente operações de escrita.
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 35000);
+    let resposta;
+
+    try {
+        resposta = await fetch(FUNCTION_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Authorization": `Bearer ${currentSession.access_token}`
+            },
+            body: JSON.stringify({ action, ...dados }),
+            signal: controller.signal
+        });
+    } catch (erro) {
+        console.error("Falha de transporte na Edge Function", {
+            action,
+            endpoint: FUNCTION_URL,
+            origin: window.location.origin,
+            error: erro
+        });
+
+        if (erro?.name === "AbortError") {
+            throw new Error(`A operação '${action}' excedeu 35 segundos. Verifique os registros da Edge Function 'nosso-viver'.`);
+        }
+
+        // Os navegadores ocultam respostas de CORS e falhas de DNS/rede como
+        // TypeError: Failed to fetch. Informamos os pontos concretos a conferir.
+        if (erro instanceof TypeError || erro?.message === "Failed to fetch") {
+            throw new Error(`Não foi possível alcançar a Edge Function 'nosso-viver'. Endpoint: ${FUNCTION_URL}. Origem do site: ${window.location.origin}. Verifique se a função foi publicada no projeto correto e se essa origem está autorizada no CORS (secret ALLOWED_ORIGINS).`);
+        }
+
+        throw erro;
+    } finally {
+        window.clearTimeout(timeoutId);
+    }
 
     const texto = await resposta.text();
     let resultado;

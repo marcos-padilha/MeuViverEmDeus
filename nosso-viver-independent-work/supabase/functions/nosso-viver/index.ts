@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders as supabaseCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { ApiClient, BibleClient } from "npm:@youversion/platform-core";
+import "npm:jsdom@26"; // Necessário para a transformação HTML do SDK no runtime do servidor.
 
 type Json = Record<string, any>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,26 +30,63 @@ function normalizeOrigin(value: string): string | null {
   }
 }
 
-function cors(req: Request): HeadersInit {
-  const origin = req.headers.get("Origin");
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://www.meuviveremdeus.com.br",
+  "https://meuviveremdeus.com.br",
+  "https://site-biblico.padilhamarcosvmh.workers.dev",
+];
+
+function allowedOriginsFromEnvironment(): Set<string> {
+  // Aceita os formatos usuais do painel: uma origem por linha, vírgulas ou
+  // ponto e vírgula. As origens conhecidas do projeto permanecem habilitadas
+  // mesmo quando o secret ainda não foi preenchido ou foi salvo em outro formato.
   const configured = (Deno.env.get("ALLOWED_ORIGINS") || "")
-    .split(",")
+    .split(/[,;\s]+/)
     .map(normalizeOrigin)
     .filter((value): value is string => Boolean(value));
 
-  const requestOrigin = origin ? normalizeOrigin(origin) : null;
-  // Fail closed: origens não listadas não recebem autorização CORS.
-  const allowOrigin = requestOrigin && configured.includes(requestOrigin)
-    ? origin!
-    : "null";
+  const result = new Set<string>(DEFAULT_ALLOWED_ORIGINS);
+  for (const value of configured) result.add(value);
+  return result;
+}
 
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Max-Age": "86400",
-    "Vary": "Origin",
-  };
+function cors(req: Request): HeadersInit {
+  const origin = req.headers.get("Origin");
+  const requestOrigin = origin ? normalizeOrigin(origin) : null;
+  const allowed = allowedOriginsFromEnvironment();
+
+  // Parte dos cabeçalhos oficiais do SDK Supabase, para acompanhar novos
+  // headers de preflight sem abrir a origem com wildcard.
+  const headers = new Headers(supabaseCorsHeaders);
+  headers.delete("Access-Control-Allow-Origin");
+  headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+  headers.set("Access-Control-Max-Age", "86400");
+  headers.set("Vary", "Origin");
+
+  // Reflete somente a origem normalizada exata, se estiver autorizada.
+  if (requestOrigin && allowed.has(requestOrigin)) {
+    headers.set("Access-Control-Allow-Origin", requestOrigin);
+  }
+  return Object.fromEntries(headers.entries());
+}
+
+function getSupabasePublishableKey(): string | null {
+  // Variáveis customizadas/legadas continuam aceitas por compatibilidade.
+  const direct = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY");
+  if (direct) return direct;
+
+  // O runtime Supabase atual injeta as chaves publicáveis neste JSON.
+  // SUPABASE_* é reservado pelo Supabase: não tente criar esse secret manualmente.
+  const serialized = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  if (!serialized) return null;
+  try {
+    const parsed = JSON.parse(serialized);
+    const defaultKey = parsed && typeof parsed === "object" ? parsed.default : null;
+    return typeof defaultKey === "string" && defaultKey.length > 0 ? defaultKey : null;
+  } catch (error) {
+    console.error("SUPABASE_PUBLISHABLE_KEYS não contém JSON válido.", error);
+    return null;
+  }
 }
 
 function reply(data: unknown, status = 200, headers: HeadersInit = {}): Response {
@@ -89,8 +128,8 @@ Deno.serve(async (req: Request) => {
     reply({ success: false, error: message }, status, headers);
   const requestOrigin = req.headers.get("Origin");
   const allowedOrigin = new Headers(headers).get("Access-Control-Allow-Origin");
-  if (requestOrigin && allowedOrigin === "null") {
-    return reply({ error: "Origem não autorizada." }, 403, headers);
+  if (requestOrigin && !allowedOrigin) {
+    return reply({ error: `Origem não autorizada pelo CORS: ${normalizeOrigin(requestOrigin) || "inválida"}. Adicione-a ao secret ALLOWED_ORIGINS.` }, 403, headers);
   }
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return reply({ error: "Método não permitido." }, 405, headers);
@@ -102,8 +141,16 @@ Deno.serve(async (req: Request) => {
     if (typeof action !== "string" || !action) return reply({ error: "Ação inválida." }, 400, headers);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const publicKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY");
-    if (!supabaseUrl || !publicKey) return reply({ error: "Configuração do Supabase incompleta no servidor." }, 500, headers);
+    const publicKey = getSupabasePublishableKey();
+    if (!supabaseUrl || !publicKey) {
+      console.error("Supabase runtime env missing", {
+        hasUrl: Boolean(supabaseUrl),
+        hasPublishableKey: Boolean(publicKey),
+        hasPublishableKeysJson: Boolean(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")),
+        hasLegacyAnonKey: Boolean(Deno.env.get("SUPABASE_ANON_KEY")),
+      });
+      return reply({ error: "Configuração do Supabase incompleta no servidor. A função não recebeu SUPABASE_URL e/ou uma chave publicável do runtime." }, 500, headers);
+    }
     const authorization = req.headers.get("Authorization") || "";
     const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
     if (!accessToken) return reply({ error: "Autenticação necessária." }, 401, headers);
@@ -582,7 +629,7 @@ Deno.serve(async (req: Request) => {
       if (!appKey) return reply({ error: "YOUVERSION_APP_KEY não configurada nos secrets da Edge Function." }, 500, headers);
       if (!Number.isInteger(bibleId) || bibleId <= 0) return reply({ error: "YOUVERSION_BIBLE_ID inválido." }, 500, headers);
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
+      const timeout = setTimeout(() => controller.abort(), 30000);
       try {
         if (action === "list-bible-versions") {
           const url = new URL("https://api.youversion.com/v1/bibles"); url.searchParams.append("language_ranges[]", "pt");
@@ -605,23 +652,42 @@ Deno.serve(async (req: Request) => {
         if (typeof passageId !== "string" || !/^[A-Z0-9]{3}\.\d+(?:\.\d+(?:-\d+)?)?$/.test(passageId)) return fail("Referência bíblica inválida.");
         const api = new ApiClient({ appKey });
         const bible = new BibleClient(api);
-        const passagePromise = bible.getPassage(bibleId, passageId, "html", true, true, false);
-        let passageTimer: number | undefined;
-        const passage = await Promise.race([
-          passagePromise,
-          new Promise((_, reject) => { passageTimer = setTimeout(() => reject(new Error("YouVersion timeout")), 14000); }),
-        ]).finally(() => { if (passageTimer !== undefined) clearTimeout(passageTimer); }) as Json;
-        const versionResponse = await fetch(`https://api.youversion.com/v1/bibles/${bibleId}`, { headers: { "X-YVP-App-Key": appKey, Accept: "application/json" }, signal: controller.signal });
-        if (!versionResponse.ok) return reply({ error: "Não foi possível carregar a atribuição da versão bíblica.", status: versionResponse.status }, 502, headers);
-        const version = await versionResponse.json();
-        const attribution = typeof version.copyright === "string" ? version.copyright.trim() : typeof version.promotional_content === "string" ? version.promotional_content.trim() : "";
-        if (!attribution) return reply({ error: "A atribuição da versão bíblica não foi fornecida pela YouVersion." }, 502, headers);
+
+        // Este método oficial devolve HTML transformado/sanitizado, atribuição
+        // atual da versão, folhas de estilo e atributos do container juntos.
+        // O front-end já sabe instalar esses estilos e aplicar os atributos.
+        let displayTimer: number | undefined;
+        const display = await Promise.race([
+          bible.getPassageDisplay({
+            versionId: bibleId,
+            passageId,
+            includeHeadings: true,
+            includeNotes: true,
+          }),
+          new Promise((_, reject) => {
+            displayTimer = setTimeout(() => reject(new Error("YouVersion timeout")), 24000);
+          }),
+        ]).finally(() => {
+          if (displayTimer !== undefined) clearTimeout(displayTimer);
+        }) as Json;
+
+        const attribution = typeof display?.attribution?.text === "string"
+          ? display.attribution.text.trim()
+          : "";
+        if (!display?.html || !attribution) {
+          return reply({ error: "A YouVersion não retornou o conteúdo e a atribuição obrigatória desta versão." }, 502, headers);
+        }
+
         return reply({
           success: true,
-          passage: { id: passageId, reference: passage.reference || passageId, content: passage.content },
+          passage: {
+            id: passageId,
+            reference: display.reference || passageId,
+            content: display.html,
+          },
           attribution,
-          stylesheets: Array.isArray(passage.stylesheets) ? passage.stylesheets : [],
-          containerAttributes: passage.containerAttributes && typeof passage.containerAttributes === "object" ? passage.containerAttributes : {},
+          stylesheets: Array.isArray(display.stylesheets) ? display.stylesheets : [],
+          containerAttributes: display.containerAttributes && typeof display.containerAttributes === "object" ? display.containerAttributes : {},
         }, 200, headers);
       } catch (error) {
         console.error("YouVersion request failed", error);
