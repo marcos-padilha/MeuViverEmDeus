@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { ApiClient, BibleClient } from "npm:@youversion/platform-core";
+import "npm:jsdom@26"; // Necessário para a transformação HTML do SDK no runtime do servidor.
 
 type Json = Record<string, any>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
