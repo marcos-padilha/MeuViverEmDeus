@@ -987,7 +987,7 @@
     .viver-layout {
         display: block;
         width: calc(100% - 28px);
-        padding-top: 105px;
+        padding-top: 10px;
     }
 
     .viver-sidebar {
