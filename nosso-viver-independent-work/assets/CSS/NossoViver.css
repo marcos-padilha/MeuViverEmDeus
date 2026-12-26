@@ -4609,3 +4609,141 @@
 .auth-back { color: #78898b; font-weight: 600; }
 .auth-footnote { margin-top: 8px; color: #829194; font-size: 11px; text-align: center; }
 @media (max-width:480px) { .auth-card { padding: 30px 22px; border-radius: 20px; } .auth-intro { font-size: 12px; } }
+
+
+/* ==========================================
+   DIÁLOGO COMPACTO — TEMAS E SUBTÓPICOS
+========================================== */
+.study-taxonomy-dialog {
+    width: min(440px, calc(100% - 32px));
+    max-width: 440px;
+    max-height: min(86dvh, 520px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 18px;
+    background: #fbfcfa;
+    color: #315363;
+    box-shadow: 0 24px 80px rgba(25, 48, 58, 0.24);
+}
+
+.study-taxonomy-dialog::backdrop {
+    background: rgba(24, 43, 50, 0.48);
+    backdrop-filter: blur(4px);
+}
+
+.study-taxonomy-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+}
+
+.study-taxonomy-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.study-taxonomy-dialog-header .eyebrow {
+    margin: 0 0 6px;
+}
+
+.study-taxonomy-dialog-header h2 {
+    margin: 0;
+    color: #294956;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    line-height: 1.12;
+}
+
+.study-taxonomy-dialog-description {
+    margin: 0;
+    color: #71868d;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.study-taxonomy-dialog-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.study-taxonomy-dialog-field[hidden] {
+    display: none;
+}
+
+.study-taxonomy-dialog-field label {
+    color: #3c5b66;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+#study-taxonomy-dialog-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid #dce5e5;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    color: #34535e;
+    font: 13px 'Nunito Sans', sans-serif;
+}
+
+#study-taxonomy-dialog-input:focus {
+    border-color: #7c9eaa;
+    box-shadow: 0 0 0 3px rgba(91, 137, 153, 0.12);
+}
+
+.study-taxonomy-dialog-status {
+    margin: 0;
+    color: #9a625b;
+    font: 12px/1.5 'Nunito Sans', sans-serif;
+}
+
+.study-taxonomy-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.study-taxonomy-dialog-submit {
+    min-height: 42px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 10px;
+    background: #527c8c;
+    color: #fff;
+    font: 800 12px 'Nunito Sans', sans-serif;
+    cursor: pointer;
+}
+
+.study-taxonomy-dialog-submit:hover {
+    background: #3f6878;
+}
+
+.study-taxonomy-dialog-submit.study-taxonomy-dialog-danger {
+    background: #a65f59;
+}
+
+.study-taxonomy-dialog-submit.study-taxonomy-dialog-danger:hover {
+    background: #8f4d48;
+}
+
+@media (max-width: 480px) {
+    .study-taxonomy-dialog-content {
+        padding: 20px;
+    }
+
+    .study-taxonomy-dialog-actions > button {
+        flex: 1;
+    }
+}

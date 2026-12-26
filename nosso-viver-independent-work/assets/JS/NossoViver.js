@@ -23,6 +23,8 @@ let estudosRequisicaoAtual = 0;
 let referenciasEstudo = [];
 let cadernoEditandoId = null;
 let estudoEditandoId = null;
+let estudoSalvando = false;
+let resolverDialogoTaxonomia = null;
 let temasEstudoAtual = [];
 let subtopicosEstudoAtual = [];
 let estudoVisualizadoId = null;
@@ -297,9 +299,26 @@ document.getElementById("study-note-cancel")
 document.getElementById("study-note-modal-close")
     ?.addEventListener("click", fecharModalEstudo);
 
-// Envio do formulário
-document.getElementById("study-note-form")
-    ?.addEventListener("submit", salvarEstudo);
+// Envio do estudo: suporta clique explícito no botão e envio pelo teclado.
+const formularioEstudo = document.getElementById("study-note-form");
+const botaoSalvarEstudo = document.getElementById("study-note-submit");
+
+if (formularioEstudo && formularioEstudo.dataset.saveListenerConfigured !== "true") {
+    formularioEstudo.addEventListener("submit", salvarEstudo);
+    formularioEstudo.dataset.saveListenerConfigured = "true";
+}
+
+if (botaoSalvarEstudo && botaoSalvarEstudo.dataset.clickListenerConfigured !== "true") {
+    botaoSalvarEstudo.addEventListener("click", evento => {
+        // O clique chama o mesmo fluxo do formulário sem depender de um submit
+        // implícito do navegador. O envio por Enter continua coberto acima.
+        evento.preventDefault();
+        void salvarEstudo(evento);
+    });
+    botaoSalvarEstudo.dataset.clickListenerConfigured = "true";
+}
+
+configurarDialogoTaxonomia();
 document.getElementById("study-note-topic")?.addEventListener("change", () => {
     carregarSubtopicosEstudo(document.getElementById("study-note-topic").value);
     const index = temasEstudoAtual.findIndex(item => item.id === document.getElementById("study-note-topic").value);
@@ -1465,6 +1484,9 @@ async function abrirModalEstudo() {
     if (!modal || !formulario || !status || modal.open) return;
 
     elementoComFocoAnterior = document.activeElement;
+    estudoEditandoId = null;
+    document.getElementById("study-note-modal-title").textContent = "Novo estudo";
+    document.getElementById("study-note-submit").textContent = "Salvar estudo";
 
     formulario.reset();
 
@@ -1515,6 +1537,9 @@ function fecharModalEstudo() {
     if (!modal?.open || botaoSalvar?.disabled) return;
 
     modal.close();
+    estudoEditandoId = null;
+    document.getElementById("study-note-modal-title").textContent = "Novo estudo";
+    if (botaoSalvar) botaoSalvar.textContent = "Salvar estudo";
 
     elementoComFocoAnterior?.focus();
     elementoComFocoAnterior = null;
@@ -1539,7 +1564,9 @@ function renderizarSelecaoCadernosEstudo() {
         radio.name = "notebook_id";
         radio.value = caderno.id;
         radio.checked = cadernoAtual?.id === caderno.id;
-        radio.addEventListener("change", () => carregarTemasEstudo(caderno.id));
+        radio.addEventListener("change", async () => {
+            await carregarTemasEstudo(caderno.id);
+        });
         const texto = document.createElement("span");
         texto.textContent = caderno.title;
         label.append(radio, texto);
@@ -1609,76 +1636,296 @@ async function carregarSubtopicosEstudo(topicId, subtopicSelecionado = null) {
     }
 }
 
+function configurarDialogoTaxonomia() {
+    const dialog = document.getElementById("study-taxonomy-dialog");
+    const form = document.getElementById("study-taxonomy-dialog-form");
+    const cancel = document.getElementById("study-taxonomy-dialog-cancel");
+    const close = document.getElementById("study-taxonomy-dialog-close");
+
+    if (!dialog || !form || dialog.dataset.listenersConfigured === "true") return;
+
+    form.addEventListener("submit", evento => {
+        evento.preventDefault();
+
+        const mode = dialog.dataset.mode || "input";
+        const input = document.getElementById("study-taxonomy-dialog-input");
+        const status = document.getElementById("study-taxonomy-dialog-status");
+
+        if (mode === "input") {
+            const value = input?.value.trim() || "";
+            if (!value) {
+                if (status) {
+                    status.textContent = "Informe um nome antes de continuar.";
+                    status.hidden = false;
+                }
+                input?.focus();
+                return;
+            }
+            concluirDialogoTaxonomia(value);
+            return;
+        }
+
+        concluirDialogoTaxonomia(mode === "confirm");
+    });
+
+    [cancel, close].forEach(button => {
+        button?.addEventListener("click", () => concluirDialogoTaxonomia(null));
+    });
+
+    dialog.addEventListener("click", evento => {
+        if (evento.target === dialog) concluirDialogoTaxonomia(null);
+    });
+
+    dialog.addEventListener("close", () => {
+        // Escape e outros fechamentos nativos também resolvem a Promise.
+        if (resolverDialogoTaxonomia) {
+            const resolve = resolverDialogoTaxonomia;
+            resolverDialogoTaxonomia = null;
+            resolve(null);
+        }
+    });
+
+    dialog.dataset.listenersConfigured = "true";
+}
+
+function concluirDialogoTaxonomia(resultado) {
+    const dialog = document.getElementById("study-taxonomy-dialog");
+    const resolve = resolverDialogoTaxonomia;
+    resolverDialogoTaxonomia = null;
+
+    if (dialog?.open) dialog.close();
+    if (resolve) resolve(resultado);
+}
+
+function abrirDialogoTaxonomia({
+    mode = "input",
+    title,
+    description,
+    label = "Nome",
+    value = "",
+    placeholder = "Digite um nome",
+    confirmText = "Salvar",
+} = {}) {
+    return new Promise(resolve => {
+        const dialog = document.getElementById("study-taxonomy-dialog");
+        const titleElement = document.getElementById("study-taxonomy-dialog-title");
+        const descriptionElement = document.getElementById("study-taxonomy-dialog-description");
+        const field = document.getElementById("study-taxonomy-dialog-field");
+        const labelElement = document.getElementById("study-taxonomy-dialog-label");
+        const input = document.getElementById("study-taxonomy-dialog-input");
+        const status = document.getElementById("study-taxonomy-dialog-status");
+        const cancel = document.getElementById("study-taxonomy-dialog-cancel");
+        const submit = document.getElementById("study-taxonomy-dialog-submit");
+
+        if (!dialog || !titleElement || !descriptionElement || !input || !submit) {
+            console.error("Dialog de tema/subtópico não encontrado no HTML.");
+            resolve(null);
+            return;
+        }
+
+        if (dialog.open) concluirDialogoTaxonomia(null);
+        resolverDialogoTaxonomia = resolve;
+        dialog.dataset.mode = mode;
+        dialog.classList.toggle("is-danger", mode === "confirm");
+
+        titleElement.textContent = title || "Organizar estudo";
+        descriptionElement.textContent = description || "";
+        labelElement.textContent = label;
+        input.value = value;
+        input.placeholder = placeholder;
+        field.hidden = mode !== "input";
+        cancel.hidden = mode === "message";
+        submit.textContent = mode === "confirm" ? "Excluir" : mode === "message" ? "Entendi" : confirmText;
+        submit.classList.toggle("study-taxonomy-dialog-danger", mode === "confirm");
+
+        if (status) {
+            status.hidden = true;
+            status.textContent = "";
+        }
+
+        dialog.showModal();
+        requestAnimationFrame(() => {
+            if (mode === "input") input.focus();
+            else submit.focus();
+        });
+    });
+}
+
+async function mostrarErroTaxonomia(mensagem, titulo = "Não foi possível concluir") {
+    await abrirDialogoTaxonomia({
+        mode: "message",
+        title: titulo,
+        description: mensagem || "Ocorreu um erro ao atualizar a organização do estudo.",
+        confirmText: "Entendi",
+    });
+}
+
 async function criarTemaEstudo() {
-    const notebookId = document.querySelector('input[name="notebook_id"]:checked')?.value;
-    const title = prompt("Nome do novo tema:");
-    if (!notebookId || !title?.trim()) return;
+    const notebookId = document.querySelector('input[name="notebook_id"]:checked')?.value || cadernoAtual?.id;
+    if (!notebookId) {
+        await mostrarErroTaxonomia("Selecione um caderno antes de criar um tema.", "Caderno necessário");
+        return;
+    }
+
+    const title = await abrirDialogoTaxonomia({
+        mode: "input",
+        title: "Novo tema",
+        description: "Dê um nome ao tema que organizará este estudo.",
+        label: "Nome do tema",
+        placeholder: "Ex.: Graça e salvação",
+        confirmText: "Criar tema",
+    });
+
+    if (typeof title !== "string") return;
+
     try {
-        const resultado = await requisicao("create-topic", { notebook_id: notebookId, title: title.trim() });
+        const resultado = await requisicao("create-topic", {
+            notebook_id: notebookId,
+            title: title.trim(),
+        });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível criar o tema.");
         await carregarTemasEstudo(notebookId, resultado.topic.id);
-    } catch (error) { alert(error.message || "Não foi possível criar o tema."); }
+    } catch (error) {
+        console.error("Erro ao criar tema:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao criar tema");
+    }
 }
 
 async function renomearTemaEstudo() {
     const select = document.getElementById("study-note-topic");
     const tema = temasEstudoAtual.find(item => item.id === select?.value);
     if (!tema) return;
-    const title = prompt("Novo nome do tema:", tema.title);
-    if (!title?.trim()) return;
+
+    const title = await abrirDialogoTaxonomia({
+        mode: "input",
+        title: "Renomear tema",
+        description: "Altere o nome deste tema.",
+        label: "Nome do tema",
+        value: tema.title,
+        placeholder: "Digite o novo nome",
+        confirmText: "Salvar alterações",
+    });
+
+    if (typeof title !== "string") return;
+
     try {
-        const resultado = await requisicao("rename-topic", { id: tema.id, title: title.trim() });
+        const resultado = await requisicao("rename-topic", {
+            id: tema.id,
+            title: title.trim(),
+        });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível renomear o tema.");
-        await carregarTemasEstudo(tema.notebook_id || cadernoAtual?.id, tema.id);
-    } catch (error) { alert(error.message || "Não foi possível renomear o tema."); }
+        await carregarTemasEstudo(tema.notebook_id || document.querySelector('input[name="notebook_id"]:checked')?.value || cadernoAtual?.id, tema.id);
+    } catch (error) {
+        console.error("Erro ao renomear tema:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao renomear tema");
+    }
 }
 
 async function excluirTemaEstudo() {
     const select = document.getElementById("study-note-topic");
     const tema = temasEstudoAtual.find(item => item.id === select?.value);
-    if (!tema || !confirm(`Excluir o tema "${tema.title}"?`)) return;
+    if (!tema) return;
+
+    const confirmou = await abrirDialogoTaxonomia({
+        mode: "confirm",
+        title: "Excluir tema",
+        description: `Deseja excluir o tema “${tema.title}”? Os estudos não serão excluídos.`,
+    });
+    if (!confirmou) return;
+
     try {
         const resultado = await requisicao("delete-topic", { id: tema.id });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível excluir o tema.");
-        await carregarTemasEstudo(cadernoAtual?.id);
-    } catch (error) { alert(error.message || "Não foi possível excluir o tema."); }
+        const notebookId = document.querySelector('input[name="notebook_id"]:checked')?.value || cadernoAtual?.id;
+        await carregarTemasEstudo(notebookId);
+    } catch (error) {
+        console.error("Erro ao excluir tema:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao excluir tema");
+    }
 }
 
 async function criarSubtopicoEstudo() {
     const topicId = document.getElementById("study-note-topic")?.value;
-    const title = prompt("Nome do novo subtópico:");
-    if (!topicId || !title?.trim()) return;
+    if (!topicId) {
+        await mostrarErroTaxonomia("Selecione um tema antes de criar um subtópico.", "Tema necessário");
+        return;
+    }
+
+    const title = await abrirDialogoTaxonomia({
+        mode: "input",
+        title: "Novo subtópico",
+        description: "Dê um nome ao subtópico deste tema.",
+        label: "Nome do subtópico",
+        placeholder: "Ex.: Contexto histórico",
+        confirmText: "Criar subtópico",
+    });
+
+    if (typeof title !== "string") return;
+
     try {
-        const resultado = await requisicao("create-subtopic", { topic_id: topicId, title: title.trim() });
+        const resultado = await requisicao("create-subtopic", {
+            topic_id: topicId,
+            title: title.trim(),
+        });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível criar o subtópico.");
         await carregarSubtopicosEstudo(topicId, resultado.subtopic.id);
-    } catch (error) { alert(error.message || "Não foi possível criar o subtópico."); }
+    } catch (error) {
+        console.error("Erro ao criar subtópico:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao criar subtópico");
+    }
 }
 
 async function renomearSubtopicoEstudo() {
     const select = document.getElementById("study-note-subtopic");
     const item = subtopicosEstudoAtual.find(sub => sub.id === select?.value);
     if (!item) return;
-    const title = prompt("Novo nome do subtópico:", item.title);
-    if (!title?.trim()) return;
+
+    const title = await abrirDialogoTaxonomia({
+        mode: "input",
+        title: "Renomear subtópico",
+        description: "Altere o nome deste subtópico.",
+        label: "Nome do subtópico",
+        value: item.title,
+        placeholder: "Digite o novo nome",
+        confirmText: "Salvar alterações",
+    });
+
+    if (typeof title !== "string") return;
+
     try {
-        const resultado = await requisicao("rename-subtopic", { id: item.id, title: title.trim() });
+        const resultado = await requisicao("rename-subtopic", {
+            id: item.id,
+            title: title.trim(),
+        });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível renomear o subtópico.");
         await carregarSubtopicosEstudo(item.topic_id, item.id);
-    } catch (error) { alert(error.message || "Não foi possível renomear o subtópico."); }
+    } catch (error) {
+        console.error("Erro ao renomear subtópico:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao renomear subtópico");
+    }
 }
 
 async function excluirSubtopicoEstudo() {
     const select = document.getElementById("study-note-subtopic");
     const item = subtopicosEstudoAtual.find(sub => sub.id === select?.value);
-    if (!item || !confirm(`Excluir o subtópico "${item.title}"?`)) return;
+    if (!item) return;
+
+    const confirmou = await abrirDialogoTaxonomia({
+        mode: "confirm",
+        title: "Excluir subtópico",
+        description: `Deseja excluir o subtópico “${item.title}”? Os estudos não serão excluídos.`,
+    });
+    if (!confirmou) return;
+
     try {
         const resultado = await requisicao("delete-subtopic", { id: item.id });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível excluir o subtópico.");
         await carregarSubtopicosEstudo(item.topic_id);
-    } catch (error) { alert(error.message || "Não foi possível excluir o subtópico."); }
+    } catch (error) {
+        console.error("Erro ao excluir subtópico:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao excluir subtópico");
+    }
 }
-
 
 async function moverTemaEstudo(direcao) {
     const select = document.getElementById("study-note-topic");
@@ -1691,7 +1938,10 @@ async function moverTemaEstudo(direcao) {
         const resultado = await requisicao("reorder-topics", { items: itens.map((item, index) => ({ id: item.id, sort_order: index })) });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível reordenar os temas.");
         await carregarTemasEstudo(cadernoAtual?.id, itens[destino].id);
-    } catch (error) { alert(error.message || "Não foi possível reordenar os temas."); }
+    } catch (error) {
+        console.error("Erro ao reordenar temas:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao reordenar temas");
+    }
 }
 
 async function moverSubtopicoEstudo(direcao) {
@@ -1706,7 +1956,10 @@ async function moverSubtopicoEstudo(direcao) {
         const resultado = await requisicao("reorder-subtopics", { topic_id: topicId, items: itens.map((item, index) => ({ id: item.id, sort_order: index })) });
         if (!resultado?.success) throw new Error(resultado?.error || "Não foi possível reordenar os subtópicos.");
         await carregarSubtopicosEstudo(topicId, itens[destino].id);
-    } catch (error) { alert(error.message || "Não foi possível reordenar os subtópicos."); }
+    } catch (error) {
+        console.error("Erro ao reordenar subtópicos:", error);
+        await mostrarErroTaxonomia(error.message, "Erro ao reordenar subtópicos");
+    }
 }
 
 
@@ -1760,38 +2013,79 @@ function limparHtmlEstudo(html) {
 
 
 async function salvarEstudo(evento) {
-    evento.preventDefault();
+    evento?.preventDefault?.();
+
+    if (estudoSalvando) return;
 
     const formulario = document.getElementById("study-note-form");
     const status = document.getElementById("study-note-form-status");
     const botaoSalvar = document.getElementById("study-note-submit");
+    const campoTitulo = document.getElementById("study-note-title");
 
-    if (!formulario || !status || !botaoSalvar || botaoSalvar.disabled) {
+    if (!formulario || !status || !botaoSalvar || !campoTitulo) {
+        console.error("Formulário de estudo incompleto: elementos necessários não encontrados.");
         return;
     }
 
-    const titulo = document.getElementById("study-note-title").value.trim();
-    const notebookId = document.querySelector('input[name="notebook_id"]:checked')?.value || cadernoAtual?.id || null;
-    const livros = obterLivrosParaEstudo();
-    const referencias = referenciasEstudo.map(referencia => {
-        const livro = livros.find(item => item.id === referencia.book);
-        if (!livro) return null;
-        const inicio = Number(referencia.start_verse);
-        const fim = Number(referencia.end_verse);
-        const intervalo = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
-        return { bible_reference: `${livro.id}.${Number(referencia.chapter)}.${intervalo}`, note: null };
-    }).filter(Boolean);
+    const exibirStatus = mensagem => {
+        status.textContent = mensagem;
+        status.hidden = false;
+        status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    const titulo = campoTitulo.value.trim();
+    const notebookId =
+        document.querySelector('input[name="notebook_id"]:checked')?.value ||
+        cadernoAtual?.id ||
+        null;
 
     status.hidden = true;
     status.textContent = "";
-    if (!notebookId) {
-        status.textContent = "Selecione um caderno para este estudo.";
-        status.hidden = false;
+
+    if (!titulo) {
+        exibirStatus("Informe um título para o estudo.");
+        campoTitulo.focus();
         return;
     }
-    if (!referencias.length || referencias.length !== referenciasEstudo.length) {
-        status.textContent = "Confira as referências bíblicas informadas.";
-        status.hidden = false;
+
+    if (!notebookId) {
+        exibirStatus("Selecione um caderno para este estudo.");
+        return;
+    }
+
+    const livros = obterLivrosParaEstudo();
+    const referenciasSelecionadas = referenciasEstudo.filter(referencia => Boolean(referencia.book));
+    const referencias = referenciasSelecionadas.map(referencia => {
+        const livro = livros.find(item => item.id === referencia.book);
+        if (!livro) return null;
+
+        const chapter = Number(referencia.chapter);
+        const inicio = Number(referencia.start_verse);
+        const fim = Number(referencia.end_verse);
+
+        if (
+            !Number.isInteger(chapter) || chapter < 1 ||
+            !Number.isInteger(inicio) || inicio < 1 ||
+            !Number.isInteger(fim) || fim < inicio
+        ) {
+            return null;
+        }
+
+        const intervalo = inicio === fim ? `${inicio}` : `${inicio}-${fim}`;
+        return {
+            bible_reference: `${livro.id}.${chapter}.${intervalo}`,
+            note: null
+        };
+    });
+
+    if (referencias.some(referencia => !referencia)) {
+        exibirStatus("Confira os livros, capítulos e versículos selecionados.");
+        return;
+    }
+
+    const tipoEstudo = document.querySelector('input[name="study_type"]:checked')?.value || "passage";
+    if (tipoEstudo === "connection" && referencias.length < 2) {
+        exibirStatus("Para um estudo de conexão, selecione pelo menos duas referências bíblicas.");
         return;
     }
 
@@ -1803,8 +2097,11 @@ async function salvarEstudo(evento) {
         ["Dúvidas", "study-questions"],
         ["Anotações livres", "study-free-notes"]
     ];
+
     const content = secoesConteudo.map(([rotulo, id]) => {
-        const html = limparHtmlEstudo(document.getElementById(id)?.innerHTML || "").trim();
+        const html = limparHtmlEstudo(
+            document.getElementById(id)?.innerHTML || ""
+        ).trim();
         return html ? `<h3>${rotulo}</h3>${html}` : "";
     }).filter(Boolean).join("\n");
 
@@ -1819,33 +2116,36 @@ async function salvarEstudo(evento) {
         references
     };
 
+    const idEmEdicao = estudoEditandoId;
+    estudoSalvando = true;
     botaoSalvar.disabled = true;
     botaoSalvar.textContent = "Salvando...";
 
     try {
         const resultado = await requisicao(
-            estudoEditandoId ? "study-update-note" : "study-create-note",
-            estudoEditandoId ? { id: estudoEditandoId, ...conteudo } : conteudo
+            idEmEdicao ? "study-update-note" : "study-create-note",
+            idEmEdicao ? { id: idEmEdicao, ...conteudo } : conteudo
         );
 
         if (!resultado?.success) {
-            throw new Error(
-                resultado?.error || "Não foi possível salvar o estudo."
-            );
+            throw new Error(resultado?.error || "Não foi possível salvar o estudo.");
         }
 
-        document.getElementById("study-note-modal")?.close();
-
-        const idEstudoSalvo = estudoEditandoId;
+        const idEstudoSalvo = idEmEdicao || resultado.note?.id || null;
         const cadernoSalvoId = notebookId;
+        const modal = document.getElementById("study-note-modal");
+        if (modal?.open) modal.close();
+
         estudoEditandoId = null;
         formulario.reset();
+        document.getElementById("study-note-modal-title").textContent = "Novo estudo";
 
         document.querySelectorAll(".study-rich-editor").forEach(editor => {
             editor.innerHTML = "";
         });
 
         referenciasEstudo = [criarReferenciaVazia()];
+        renderizarReferenciasEstudo();
 
         elementoComFocoAnterior?.focus();
         elementoComFocoAnterior = null;
@@ -1857,22 +2157,19 @@ async function salvarEstudo(evento) {
             const cadernoSalvo = cadernosEstudo.find(item => item.id === cadernoSalvoId);
             if (cadernoSalvo) await abrirCaderno(cadernoSalvoId);
         }
-        if (idEstudoSalvo) await abrirEstudo(idEstudoSalvo);
 
+        if (idEstudoSalvo && idEmEdicao) {
+            await abrirEstudo(idEstudoSalvo);
+        }
     } catch (error) {
         console.error("Erro ao salvar estudo:", error);
-
-        status.textContent =
-            error.message || "Não foi possível salvar o estudo.";
-
-        status.hidden = false;
-
+        exibirStatus(error.message || "Não foi possível salvar o estudo.");
     } finally {
+        estudoSalvando = false;
         botaoSalvar.disabled = false;
         botaoSalvar.textContent = estudoEditandoId ? "Salvar alterações" : "Salvar estudo";
     }
 }
-
 
 
 async function abrirEdicaoCaderno(cadernoId) {

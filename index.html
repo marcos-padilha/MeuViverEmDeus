@@ -935,6 +935,54 @@
                 </div>
             </dialog>
 
+            <!-- DIÁLOGO COMPACTO — TEMAS E SUBTÓPICOS -->
+            <dialog
+                class="study-taxonomy-dialog"
+                id="study-taxonomy-dialog"
+                aria-labelledby="study-taxonomy-dialog-title"
+                aria-describedby="study-taxonomy-dialog-description"
+            >
+                <form id="study-taxonomy-dialog-form" class="study-taxonomy-dialog-content">
+                    <header class="study-taxonomy-dialog-header">
+                        <div>
+                            <p class="eyebrow">ORGANIZAÇÃO DO ESTUDO</p>
+                            <h2 id="study-taxonomy-dialog-title">Novo tema</h2>
+                        </div>
+                        <button
+                            type="button"
+                            class="study-modal-close"
+                            id="study-taxonomy-dialog-close"
+                            aria-label="Fechar diálogo"
+                        >×</button>
+                    </header>
+
+                    <p id="study-taxonomy-dialog-description" class="study-taxonomy-dialog-description"></p>
+
+                    <div id="study-taxonomy-dialog-field" class="study-taxonomy-dialog-field">
+                        <label id="study-taxonomy-dialog-label" for="study-taxonomy-dialog-input">Nome</label>
+                        <input
+                            type="text"
+                            id="study-taxonomy-dialog-input"
+                            maxlength="180"
+                            autocomplete="off"
+                            placeholder="Digite um nome"
+                        >
+                    </div>
+
+                    <p
+                        id="study-taxonomy-dialog-status"
+                        class="study-taxonomy-dialog-status"
+                        role="alert"
+                        hidden
+                    ></p>
+
+                    <footer class="study-taxonomy-dialog-actions">
+                        <button type="button" class="study-cancel-button" id="study-taxonomy-dialog-cancel">Cancelar</button>
+                        <button type="submit" class="study-taxonomy-dialog-submit" id="study-taxonomy-dialog-submit">Salvar</button>
+                    </footer>
+                </form>
+            </dialog>
+
         
             <section class="content-section sharing-section"
                 id="section-compartilhar"
