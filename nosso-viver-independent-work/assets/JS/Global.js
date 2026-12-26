@@ -98,49 +98,15 @@ async function garantirPerfil() {
     const user = userData?.user;
     if (!user) throw new Error("Não foi possível identificar sua conta.");
 
-    const { data: existente, error: consultaError } = await supabaseClient
-        .from("profiles")
-        .select("id, username, display_name, created_at, updated_at")
-        .eq("id", user.id)
-        .maybeSingle();
-    if (consultaError) throw consultaError;
-
-    if (existente) {
-        perfilAtual = existente;
-        atualizarPainelPerfil(perfilAtual);
-        return perfilAtual;
-    }
+    const perfil = await requisicao("profile-get");
+    if (perfil?.profile) return;
 
     const metadata = user.user_metadata || {};
-    const usernamePreferido = normalizarUsername(metadata.username || (user.email || "usuario").split("@")[0]);
-    const nome = String(metadata.display_name || user.email?.split("@")[0] || "Usuário").trim().slice(0, 80);
-    const usernameInicial = usernamePreferido.length >= 3
-        ? usernamePreferido
-        : gerarUsernameAlternativo("usuario", user.id);
-
-    const salvar = async (username) => {
-        const { data, error } = await supabaseClient
-            .from("profiles")
-            .upsert({ id: user.id, username, display_name: nome, updated_at: new Date().toISOString() }, { onConflict: "id" })
-            .select("id, username, display_name, created_at, updated_at")
-            .single();
-        if (error) throw error;
-        return data;
-    };
-
-    try {
-        perfilAtual = await salvar(usernameInicial);
-    } catch (error) {
-        if (!erroUsernameDuplicado(error)) throw error;
-        const usernameAlternativo = gerarUsernameAlternativo(usernamePreferido, user.id);
-        perfilAtual = await salvar(usernameAlternativo);
-        window.dispatchEvent(new CustomEvent("nosso-viver:profile-username-adjusted", {
-            detail: { username: usernameAlternativo }
-        }));
-    }
-
-    atualizarPainelPerfil(perfilAtual);
-    return perfilAtual;
+    const username = String(metadata.username || (user.email || "usuario").split("@")[0])
+        .toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 24);
+    const nome = String(metadata.display_name || user.email?.split("@")[0] || "Usuário").slice(0, 80);
+    if (username.length < 3) throw new Error("Não foi possível preparar seu perfil. Entre em contato com o suporte.");
+    await requisicao("profile-update", { username, display_name: nome });
 }
 
 function obterUrlRetornoAuth() {
@@ -173,8 +139,8 @@ async function criarConta({ display_name, username, email, password }) {
     if (error) throw error;
     currentSession = data.session;
     if (currentSession?.access_token) {
-        garantirPerfil().catch((error) => console.warn("Conta autenticada; perfil será sincronizado depois:", error));
-        return { signedIn: true, profile: null };
+        await requisicao("profile-update", { display_name: nomeExibicao, username: nomeUsuario });
+        return { signedIn: true };
     }
     return { signedIn: false };
 }
@@ -198,124 +164,6 @@ async function recuperarSenha(email) {
     const redirectTo = obterUrlRetornoAuth();
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email.trim(), { redirectTo });
     if (error) throw error;
-}
-
-async function redefinirSenha(password) {
-    const { data, error } = await supabaseClient.auth.updateUser({ password });
-    if (error) throw error;
-    passwordRecoveryMode = false;
-    currentSession = (await supabaseClient.auth.getSession()).data?.session ?? currentSession;
-    return data?.user || null;
-}
-
-async function atualizarPerfil({ username, display_name }) {
-    const nomeUsuario = String(username || "").trim().toLowerCase();
-    const nomeExibicao = String(display_name || "").trim();
-    if (!/^[a-z0-9_]{3,24}$/.test(nomeUsuario)) {
-        throw new Error("O nome de usuário deve ter de 3 a 24 caracteres: letras minúsculas, números ou _.");
-    }
-    if (nomeExibicao.length < 1 || nomeExibicao.length > 80) {
-        throw new Error("O nome de exibição deve ter entre 1 e 80 caracteres.");
-    }
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-    if (userError) throw userError;
-    if (!userData?.user?.id) throw new Error("Sua sessão expirou. Entre novamente.");
-
-    const { data, error } = await supabaseClient
-        .from("profiles")
-        .upsert({
-            id: userData.user.id,
-            username: nomeUsuario,
-            display_name: nomeExibicao,
-            updated_at: new Date().toISOString()
-        }, { onConflict: "id" })
-        .select("id, username, display_name, created_at, updated_at")
-        .single();
-    if (error) {
-        if (erroUsernameDuplicado(error)) {
-            throw new Error("Esse nome de usuário já está sendo utilizado. Escolha outro.");
-        }
-        throw error;
-    }
-    perfilAtual = data;
-    atualizarPainelPerfil(perfilAtual);
-    window.dispatchEvent(new CustomEvent("nosso-viver:profile-updated", { detail: perfilAtual }));
-    return perfilAtual;
-}
-
-function atualizarPainelPerfil(profile) {
-    if (!profile) return;
-    const nome = document.getElementById("account-display-name");
-    const username = document.getElementById("account-username");
-    const form = document.getElementById("account-profile-form");
-    if (nome) nome.textContent = profile.display_name || "Minha conta";
-    if (username) username.textContent = profile.username ? `@${profile.username}` : "";
-    if (form) {
-        const nomeInput = form.elements.namedItem("display_name");
-        const usernameInput = form.elements.namedItem("username");
-        if (nomeInput) nomeInput.value = profile.display_name || "";
-        if (usernameInput) usernameInput.value = profile.username || "";
-    }
-}
-
-function configurarPainelPerfil() {
-    const form = document.getElementById("account-profile-form");
-    const edit = document.getElementById("account-edit-toggle");
-    const cancel = document.getElementById("account-edit-cancel");
-    const logout = document.getElementById("account-logout");
-    const status = document.getElementById("account-profile-status");
-    const feedback = document.getElementById("account-profile-feedback");
-
-    window.addEventListener("nosso-viver:profile-username-adjusted", (event) => {
-        if (!feedback) return;
-        const username = event.detail?.username;
-        feedback.textContent = username
-            ? `O nome de usuário escolhido já estava em uso. Seu identificador foi ajustado para @${username}. Você pode alterá-lo em Editar perfil.`
-            : "O nome de usuário foi ajustado automaticamente.";
-        feedback.dataset.type = "success";
-    });
-
-    edit?.addEventListener("click", () => {
-        if (!form) return;
-        form.hidden = !form.hidden;
-        if (status) { status.textContent = ""; delete status.dataset.type; }
-        if (feedback) { feedback.textContent = ""; delete feedback.dataset.type; }
-        atualizarPainelPerfil(perfilAtual);
-    });
-    cancel?.addEventListener("click", () => {
-        if (form) form.hidden = true;
-        atualizarPainelPerfil(perfilAtual);
-    });
-    logout?.addEventListener("click", async () => {
-        logout.disabled = true;
-        logout.textContent = "Saindo...";
-        try {
-            await encerrarSessao();
-        } catch (error) {
-            console.error("Erro ao encerrar sessão:", error);
-            logout.disabled = false;
-            logout.textContent = "Sair";
-        }
-    });
-    form?.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const button = form.querySelector('button[type="submit"]');
-        const dados = Object.fromEntries(new FormData(form).entries());
-        if (button) { button.disabled = true; button.textContent = "Salvando..."; }
-        if (status) { status.textContent = ""; delete status.dataset.type; }
-        try {
-            await atualizarPerfil(dados);
-            form.hidden = true;
-            if (feedback) {
-                feedback.textContent = "Perfil atualizado com sucesso.";
-                feedback.dataset.type = "success";
-            }
-        } catch (error) {
-            if (status) status.textContent = error.message || "Não foi possível atualizar o perfil.";
-        } finally {
-            if (button) { button.disabled = false; button.textContent = "Salvar"; }
-        }
-    });
 }
 
 async function garantirLogin() {
