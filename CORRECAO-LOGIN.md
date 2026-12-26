@@ -1,71 +1,29 @@
-# Nosso Viver em Deus — correção e diagnóstico do login
+# Correção definitiva do fluxo de login
 
-## Causa principal identificada
+## O que foi alterado
 
-A Edge Function `nosso-viver` compara a origem HTTP recebida com `ALLOWED_ORIGINS`.
-O código original exigia igualdade literal. Assim, `meuviveremdeus.com.br` não
-correspondia a `https://meuviveremdeus.com.br`, e o domínio `www` também precisava
-ser listado separadamente.
+O login agora depende exclusivamente do Supabase Auth (`signInWithPassword`). A autenticação não chama mais a Edge Function `nosso-viver` e não espera a consulta/criação do perfil para liberar o acesso.
 
-Isso podia permitir que `signInWithPassword()` autenticassse a conta, mas impedir
-a chamada seguinte (`profile-get`) feita por `garantirPerfil()`. A interface então
-exibia falha mesmo com credenciais válidas.
+O fluxo ficou assim:
 
-## Configuração recomendada do segredo ALLOWED_ORIGINS
+1. O navegador envia e-mail e senha diretamente para o Supabase Auth.
+2. Se o Supabase Auth retornar uma sessão válida, o site libera imediatamente a aplicação.
+3. A consulta/criação do perfil acontece em segundo plano, diretamente na tabela `public.profiles`, usando a sessão autenticada e as políticas RLS.
+4. Uma falha de perfil, preferências ou Edge Function não encerra nem impede uma sessão válida.
 
-No Supabase > Edge Functions > Secrets, configure:
+A edição do perfil também usa diretamente `public.profiles`, sem depender da Edge Function.
 
-```text
-https://meuviveremdeus.com.br,https://www.meuviveremdeus.com.br,https://meuviveremdeus.vercel.app,http://localhost:5501,http://127.0.0.1:5501
-```
+## Arquivo alterado
 
-Inclua somente as origens realmente utilizadas. Se seu servidor local usar outra
-porta ou hostname, substitua os endereços locais pelos valores exatos.
+- `nosso-viver-independent-work/assets/JS/Global.js`
 
-O código atualizado aceita domínios de produção sem protocolo como HTTPS, mas
-recomenda-se manter os protocolos explícitos. Para `localhost` e `127.0.0.1`,
-use HTTP explícito.
+## Dependências que permanecem necessárias
 
-Publique a versão atualizada da Edge Function `nosso-viver` para que a correção
-do código entre em produção. Alterações nos Secrets são disponibilizadas à função
-sem necessidade de alterar o código; confirme que o valor salvo está correto.
+- O projeto Supabase configurado no início de `Global.js` deve ser o projeto que contém as contas.
+- A chave pública `sb_publishable_...` deve pertencer ao mesmo projeto.
+- O projeto Supabase precisa estar ativo e o serviço Authentication habilitado.
+- Para carregar/editar o perfil, a tabela `public.profiles` deve existir e ter RLS permitindo que cada usuário leia e altere somente a própria linha. O login em si não depende dessa tabela.
 
-## Fluxo de autenticação revisado
+## Limite do que foi possível validar
 
-1. `signInWithPassword()` autentica diretamente no Supabase Auth.
-2. `garantirPerfil()` consulta `profile-get` na Edge Function.
-3. Se não existir perfil, `profile-update` cria/atualiza o registro.
-4. Só então a interface libera o aplicativo.
-
-O Resend é usado pelo Supabase Auth para e-mails de confirmação e recuperação;
-não participa da validação de e-mail/senha de um login normal.
-
-## Verificação necessária no banco
-
-O SQL fornecido contém a definição da tabela `profiles`, mas não informa se RLS
-está habilitado nem quais políticas existem. Se RLS estiver habilitado e não
-houver políticas equivalentes, as operações de leitura e upsert do perfil podem
-falhar.
-
-O arquivo `supabase/profiles-rls-login.sql` contém políticas restritas ao próprio
-usuário. Revise as políticas existentes antes de executar; não desabilite RLS.
-
-## Configurações que os prints não permitem validar
-
-- Se a senha SMTP armazenada é uma chave SMTP válida do Resend.
-- Se o Supabase Auth está com SMTP customizado habilitado.
-- Se o Site URL e Redirect URLs do Supabase Auth incluem as URLs usadas.
-- Se o projeto Supabase do painel é o mesmo projeto referenciado em `Global.js`.
-- Se as políticas RLS de `profiles` estão presentes.
-- Se a Edge Function publicada corresponde ao código deste ZIP.
-
-## Arquivos de autenticação analisados
-
-- `index.html`: formulários de login, cadastro e recuperação e carregamento dos scripts.
-- `assets/JS/Global.js`: cliente Supabase, login, cadastro, recuperação, sessão,
-  perfil e chamadas à Edge Function.
-- `assets/JS/NossoViver.js`: inicialização da página após autenticação.
-- `supabase/functions/nosso-viver/index.ts`: CORS, validação do JWT e operações de perfil.
-
-As verificações sintáticas de JavaScript passaram com Node.js. Isso não substitui
-um teste integrado com as credenciais, políticas e configurações reais do Supabase.
+Foram verificadas a sintaxe JavaScript e a estrutura do pacote. Não foi possível autenticar contra o Supabase remoto nem verificar as credenciais/estado do projeto a partir deste ambiente. O login não depende mais de `ALLOWED_ORIGINS`, CORS ou publicação da Edge Function `nosso-viver`.
