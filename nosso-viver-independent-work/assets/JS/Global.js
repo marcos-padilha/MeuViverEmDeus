@@ -25,12 +25,14 @@ const supabaseClient = window.supabase.createClient(
 
 let currentSession = null;
 let perfilAtual = null;
+let perfilPromise = null;
 let passwordRecoveryMode = false;
 let telasAuthConfiguradas = false;
 
 function limparSessao() {
     currentSession = null;
     perfilAtual = null;
+    perfilPromise = null;
 }
 
 const authScreen = document.getElementById("auth-screen");
@@ -91,58 +93,119 @@ function erroUsernameDuplicado(error) {
 }
 
 async function garantirPerfil() {
-    // O perfil é complementar à autenticação. Ele é consultado diretamente
-    // no Postgres com o JWT da sessão, sem depender da Edge Function.
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-    if (userError) throw userError;
-    const user = userData?.user;
-    if (!user) throw new Error("Não foi possível identificar sua conta.");
+    // Evita leituras/upserts concorrentes durante a restauração da sessão,
+    // login e cadastro. A identidade continua sendo sempre auth.user.id.
+    if (perfilPromise) return perfilPromise;
 
-    const { data: existente, error: consultaError } = await supabaseClient
-        .from("profiles")
-        .select("id, username, display_name, created_at, updated_at")
-        .eq("id", user.id)
-        .maybeSingle();
-    if (consultaError) throw consultaError;
+    perfilPromise = (async () => {
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+        if (userError) throw userError;
 
-    if (existente) {
-        perfilAtual = existente;
+        const user = userData?.user;
+        if (!user?.id) {
+            throw new Error("Não foi possível identificar sua conta.");
+        }
+
+        if (perfilAtual?.id === user.id) {
+            atualizarPainelPerfil(perfilAtual);
+            return perfilAtual;
+        }
+
+        const { data: existente, error: consultaError } = await supabaseClient
+            .from("profiles")
+            .select("id, username, display_name, created_at, updated_at")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (consultaError) throw consultaError;
+
+        if (existente) {
+            perfilAtual = existente;
+            atualizarPainelPerfil(perfilAtual);
+            return perfilAtual;
+        }
+
+        // Para contas antigas sem linha em profiles, recupera os dados
+        // originalmente informados no cadastro do Supabase Auth.
+        const metadata = user.user_metadata || {};
+        const usernamePreferido = normalizarUsername(
+            metadata.username || (user.email || "usuario").split("@")[0]
+        );
+        const nome = String(
+            metadata.display_name || user.email?.split("@")[0] || "Usuário"
+        ).trim().slice(0, 80);
+        const usernameInicial = usernamePreferido.length >= 3
+            ? usernamePreferido
+            : gerarUsernameAlternativo("usuario", user.id);
+
+        const salvar = async (username) => {
+            const { data, error } = await supabaseClient
+                .from("profiles")
+                .upsert({
+                    id: user.id,
+                    username,
+                    display_name: nome,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: "id" })
+                .select("id, username, display_name, created_at, updated_at")
+                .single();
+
+            if (error) throw error;
+            return data;
+        };
+
+        try {
+            perfilAtual = await salvar(usernameInicial);
+        } catch (error) {
+            if (!erroUsernameDuplicado(error)) throw error;
+
+            const usernameAlternativo = gerarUsernameAlternativo(
+                usernamePreferido,
+                user.id
+            );
+            perfilAtual = await salvar(usernameAlternativo);
+
+            window.dispatchEvent(new CustomEvent(
+                "nosso-viver:profile-username-adjusted",
+                { detail: { username: usernameAlternativo } }
+            ));
+        }
+
         atualizarPainelPerfil(perfilAtual);
         return perfilAtual;
-    }
-
-    const metadata = user.user_metadata || {};
-    const usernamePreferido = normalizarUsername(metadata.username || (user.email || "usuario").split("@")[0]);
-    const nome = String(metadata.display_name || user.email?.split("@")[0] || "Usuário").trim().slice(0, 80);
-    const usernameInicial = usernamePreferido.length >= 3
-        ? usernamePreferido
-        : gerarUsernameAlternativo("usuario", user.id);
-
-    const salvar = async (username) => {
-        const { data, error } = await supabaseClient
-            .from("profiles")
-            .upsert({ id: user.id, username, display_name: nome, updated_at: new Date().toISOString() }, { onConflict: "id" })
-            .select("id, username, display_name, created_at, updated_at")
-            .single();
-        if (error) throw error;
-        return data;
-    };
+    })();
 
     try {
-        perfilAtual = await salvar(usernameInicial);
-    } catch (error) {
-        if (!erroUsernameDuplicado(error)) throw error;
-        const usernameAlternativo = gerarUsernameAlternativo(usernamePreferido, user.id);
-        perfilAtual = await salvar(usernameAlternativo);
-        window.dispatchEvent(new CustomEvent("nosso-viver:profile-username-adjusted", {
-            detail: { username: usernameAlternativo }
-        }));
+        const profile = await perfilPromise;
+        window.dispatchEvent(new CustomEvent(
+            "nosso-viver:profile-loaded",
+            { detail: profile }
+        ));
+        return profile;
+    } finally {
+        perfilPromise = null;
     }
-
-    atualizarPainelPerfil(perfilAtual);
-    return perfilAtual;
 }
 
+async function prepararPerfilAutenticado() {
+    try {
+        return await garantirPerfil();
+    } catch (error) {
+        // Uma falha de leitura do perfil não invalida a sessão de Auth nem
+        // deve impedir o acesso ao restante do aplicativo.
+        console.error("Não foi possível carregar o perfil da conta:", error);
+
+        const feedback = document.getElementById("account-profile-feedback");
+        if (feedback) {
+            feedback.textContent =
+                "Não foi possível carregar os dados do perfil. Tente novamente em Editar perfil.";
+            feedback.dataset.type = "error";
+        }
+
+        return null;
+    }
+}
 function obterUrlRetornoAuth() {
     // Usa a própria página que está aberta (index.html ou rota equivalente),
     // evitando redirecionamentos para páginas antigas que não existem neste ZIP.
@@ -173,8 +236,8 @@ async function criarConta({ display_name, username, email, password }) {
     if (error) throw error;
     currentSession = data.session;
     if (currentSession?.access_token) {
-        garantirPerfil().catch((error) => console.warn("Conta autenticada; perfil será sincronizado depois:", error));
-        return { signedIn: true, profile: null };
+        const profile = await prepararPerfilAutenticado();
+        return { signedIn: true, profile };
     }
     return { signedIn: false };
 }
@@ -248,6 +311,7 @@ function atualizarPainelPerfil(profile) {
     const nome = document.getElementById("account-display-name");
     const username = document.getElementById("account-username");
     const form = document.getElementById("account-profile-form");
+    const feedback = document.getElementById("account-profile-feedback");
     if (nome) nome.textContent = profile.display_name || "Minha conta";
     if (username) username.textContent = profile.username ? `@${profile.username}` : "";
     if (form) {
@@ -256,6 +320,7 @@ function atualizarPainelPerfil(profile) {
         if (nomeInput) nomeInput.value = profile.display_name || "";
         if (usernameInput) usernameInput.value = profile.username || "";
     }
+    if (feedback) { feedback.textContent = ""; delete feedback.dataset.type; }
 }
 
 function configurarPainelPerfil() {
@@ -275,11 +340,12 @@ function configurarPainelPerfil() {
         feedback.dataset.type = "success";
     });
 
-    edit?.addEventListener("click", () => {
+    edit?.addEventListener("click", async () => {
         if (!form) return;
+        if (!perfilAtual) await prepararPerfilAutenticado();
         form.hidden = !form.hidden;
         if (status) { status.textContent = ""; delete status.dataset.type; }
-        if (feedback) { feedback.textContent = ""; delete feedback.dataset.type; }
+        if (feedback && perfilAtual) { feedback.textContent = ""; delete feedback.dataset.type; }
         atualizarPainelPerfil(perfilAtual);
     });
     cancel?.addEventListener("click", () => {
@@ -405,6 +471,7 @@ function configurarTelasAuth() {
         button.disabled = true; button.textContent = "Entrando...";
         try {
             await fazerLogin(String(dados.get("email")), String(dados.get("password")));
+            await prepararPerfilAutenticado();
             definirEstadoAutenticado(true);
             form.reset();
             window.dispatchEvent(new CustomEvent("nosso-viver:authenticated"));
@@ -479,6 +546,7 @@ function configurarTelasAuth() {
         button.textContent = "Salvando...";
         try {
             await redefinirSenha(password);
+            await prepararPerfilAutenticado();
             form.reset();
             definirEstadoAutenticado(true);
             window.dispatchEvent(new CustomEvent("nosso-viver:authenticated"));
@@ -589,8 +657,11 @@ async function iniciarAutenticacao() {
             return false;
         }
         if (!entrou) { mostrarTelaAuth("home"); return false; }
+
+        // Carrega e renderiza o perfil antes de liberar a interface autenticada.
+        // A falha do perfil é tratada separadamente e não encerra a sessão.
+        await prepararPerfilAutenticado();
         definirEstadoAutenticado(true);
-        garantirPerfil().catch((error) => console.warn("Sessão válida; perfil não pôde ser carregado:", error));
         return true;
     } catch (error) {
         console.error("Falha ao iniciar autenticação:", error);
