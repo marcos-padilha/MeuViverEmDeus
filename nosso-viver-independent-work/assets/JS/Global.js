@@ -24,9 +24,13 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let currentSession = null;
+let perfilAtual = null;
+let passwordRecoveryMode = false;
+let telasAuthConfiguradas = false;
 
 function limparSessao() {
     currentSession = null;
+    perfilAtual = null;
 }
 
 const authScreen = document.getElementById("auth-screen");
@@ -34,7 +38,8 @@ const authViews = {
     home: document.getElementById("auth-home-view"),
     login: document.getElementById("auth-login-form"),
     signup: document.getElementById("auth-signup-form"),
-    recovery: document.getElementById("auth-recovery-form")
+    recovery: document.getElementById("auth-recovery-form"),
+    redefinePassword: document.getElementById("auth-redefine-password-form")
 };
 
 function mostrarTelaAuth(view = "home") {
@@ -60,21 +65,66 @@ function definirEstadoAutenticado(autenticado) {
     if (authScreen) authScreen.hidden = autenticado;
 }
 
+function normalizarUsername(valor) {
+    return String(valor || "usuario")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9_]/g, "_")
+        .replace(/_+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 24);
+}
+
+function gerarUsernameAlternativo(base, userId) {
+    const sufixo = String(userId || "").replace(/-/g, "").slice(0, 6).toLowerCase() || "conta1";
+    const prefixo = normalizarUsername(base).slice(0, 17) || "usuario";
+    return `${prefixo}_${sufixo}`.slice(0, 24);
+}
+
+function erroUsernameDuplicado(error) {
+    const mensagem = String(error?.message || "").toLowerCase();
+    return mensagem.includes("profiles_username_key") ||
+        mensagem.includes("duplicate key") ||
+        mensagem.includes("already exists") ||
+        mensagem.includes("unique constraint");
+}
+
 async function garantirPerfil() {
     const { data: userData, error: userError } = await supabaseClient.auth.getUser();
     if (userError) throw userError;
     const user = userData?.user;
     if (!user) throw new Error("Não foi possível identificar sua conta.");
 
-    const perfil = await requisicao("profile-get");
-    if (perfil?.profile) return;
+    const respostaPerfil = await requisicao("profile-get");
+    if (respostaPerfil?.profile) {
+        perfilAtual = respostaPerfil.profile;
+        atualizarPainelPerfil(perfilAtual);
+        return perfilAtual;
+    }
 
     const metadata = user.user_metadata || {};
-    const username = String(metadata.username || (user.email || "usuario").split("@")[0])
-        .toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 24);
-    const nome = String(metadata.display_name || user.email?.split("@")[0] || "Usuário").slice(0, 80);
-    if (username.length < 3) throw new Error("Não foi possível preparar seu perfil. Entre em contato com o suporte.");
-    await requisicao("profile-update", { username, display_name: nome });
+    const usernamePreferido = normalizarUsername(metadata.username || (user.email || "usuario").split("@")[0]);
+    const nome = String(metadata.display_name || user.email?.split("@")[0] || "Usuário").trim().slice(0, 80);
+    const usernameInicial = usernamePreferido.length >= 3
+        ? usernamePreferido
+        : gerarUsernameAlternativo("usuario", user.id);
+
+    try {
+        const criado = await requisicao("profile-update", { username: usernameInicial, display_name: nome });
+        perfilAtual = criado?.profile || { id: user.id, username: usernamePreferido, display_name: nome };
+    } catch (error) {
+        if (!erroUsernameDuplicado(error)) throw error;
+        const usernameAlternativo = gerarUsernameAlternativo(usernamePreferido, user.id);
+        const criado = await requisicao("profile-update", { username: usernameAlternativo, display_name: nome });
+        perfilAtual = criado?.profile || { id: user.id, username: usernameAlternativo, display_name: nome };
+        window.dispatchEvent(new CustomEvent("nosso-viver:profile-username-adjusted", {
+            detail: { username: usernameAlternativo }
+        }));
+    }
+
+    atualizarPainelPerfil(perfilAtual);
+    return perfilAtual;
 }
 
 function obterUrlRetornoAuth() {
@@ -108,8 +158,8 @@ async function criarConta({ display_name, username, email, password }) {
     if (error) throw error;
     currentSession = data.session;
     if (currentSession?.access_token) {
-        await requisicao("profile-update", { display_name: nomeExibicao, username: nomeUsuario });
-        return { signedIn: true };
+        const profile = await garantirPerfil();
+        return { signedIn: true, profile };
     }
     return { signedIn: false };
 }
@@ -135,6 +185,115 @@ async function recuperarSenha(email) {
     if (error) throw error;
 }
 
+async function redefinirSenha(password) {
+    const { data, error } = await supabaseClient.auth.updateUser({ password });
+    if (error) throw error;
+    passwordRecoveryMode = false;
+    currentSession = (await supabaseClient.auth.getSession()).data?.session ?? currentSession;
+    return data?.user || null;
+}
+
+async function atualizarPerfil({ username, display_name }) {
+    const nomeUsuario = String(username || "").trim().toLowerCase();
+    const nomeExibicao = String(display_name || "").trim();
+    if (!/^[a-z0-9_]{3,24}$/.test(nomeUsuario)) {
+        throw new Error("O nome de usuário deve ter de 3 a 24 caracteres: letras minúsculas, números ou _.");
+    }
+    if (nomeExibicao.length < 1 || nomeExibicao.length > 80) {
+        throw new Error("O nome de exibição deve ter entre 1 e 80 caracteres.");
+    }
+    try {
+        const resultado = await requisicao("profile-update", {
+            username: nomeUsuario,
+            display_name: nomeExibicao
+        });
+        perfilAtual = resultado?.profile || { ...perfilAtual, username: nomeUsuario, display_name: nomeExibicao };
+        atualizarPainelPerfil(perfilAtual);
+        window.dispatchEvent(new CustomEvent("nosso-viver:profile-updated", { detail: perfilAtual }));
+        return perfilAtual;
+    } catch (error) {
+        if (erroUsernameDuplicado(error)) {
+            throw new Error("Esse nome de usuário já está sendo utilizado. Escolha outro.");
+        }
+        throw error;
+    }
+}
+
+function atualizarPainelPerfil(profile) {
+    if (!profile) return;
+    const nome = document.getElementById("account-display-name");
+    const username = document.getElementById("account-username");
+    const form = document.getElementById("account-profile-form");
+    if (nome) nome.textContent = profile.display_name || "Minha conta";
+    if (username) username.textContent = profile.username ? `@${profile.username}` : "";
+    if (form) {
+        const nomeInput = form.elements.namedItem("display_name");
+        const usernameInput = form.elements.namedItem("username");
+        if (nomeInput) nomeInput.value = profile.display_name || "";
+        if (usernameInput) usernameInput.value = profile.username || "";
+    }
+}
+
+function configurarPainelPerfil() {
+    const form = document.getElementById("account-profile-form");
+    const edit = document.getElementById("account-edit-toggle");
+    const cancel = document.getElementById("account-edit-cancel");
+    const logout = document.getElementById("account-logout");
+    const status = document.getElementById("account-profile-status");
+    const feedback = document.getElementById("account-profile-feedback");
+
+    window.addEventListener("nosso-viver:profile-username-adjusted", (event) => {
+        if (!feedback) return;
+        const username = event.detail?.username;
+        feedback.textContent = username
+            ? `O nome de usuário escolhido já estava em uso. Seu identificador foi ajustado para @${username}. Você pode alterá-lo em Editar perfil.`
+            : "O nome de usuário foi ajustado automaticamente.";
+        feedback.dataset.type = "success";
+    });
+
+    edit?.addEventListener("click", () => {
+        if (!form) return;
+        form.hidden = !form.hidden;
+        if (status) { status.textContent = ""; delete status.dataset.type; }
+        if (feedback) { feedback.textContent = ""; delete feedback.dataset.type; }
+        atualizarPainelPerfil(perfilAtual);
+    });
+    cancel?.addEventListener("click", () => {
+        if (form) form.hidden = true;
+        atualizarPainelPerfil(perfilAtual);
+    });
+    logout?.addEventListener("click", async () => {
+        logout.disabled = true;
+        logout.textContent = "Saindo...";
+        try {
+            await encerrarSessao();
+        } catch (error) {
+            console.error("Erro ao encerrar sessão:", error);
+            logout.disabled = false;
+            logout.textContent = "Sair";
+        }
+    });
+    form?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        const dados = Object.fromEntries(new FormData(form).entries());
+        if (button) { button.disabled = true; button.textContent = "Salvando..."; }
+        if (status) { status.textContent = ""; delete status.dataset.type; }
+        try {
+            await atualizarPerfil(dados);
+            form.hidden = true;
+            if (feedback) {
+                feedback.textContent = "Perfil atualizado com sucesso.";
+                feedback.dataset.type = "success";
+            }
+        } catch (error) {
+            if (status) status.textContent = error.message || "Não foi possível atualizar o perfil.";
+        } finally {
+            if (button) { button.disabled = false; button.textContent = "Salvar"; }
+        }
+    });
+}
+
 async function garantirLogin() {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) console.error("Não foi possível recuperar a sessão:", error);
@@ -143,6 +302,9 @@ async function garantirLogin() {
 }
 
 function configurarTelasAuth() {
+    if (telasAuthConfiguradas) return;
+    telasAuthConfiguradas = true;
+    configurarPainelPerfil();
     const resendButton = document.getElementById("auth-resend-confirmation");
     const loginResendButton = document.getElementById("auth-login-resend-confirmation");
     let emailPendenteConfirmacao = "";
@@ -270,6 +432,37 @@ function configurarTelasAuth() {
             informarAuth("auth-recovery-form", error.message || "Não foi possível enviar as instruções.");
         } finally { button.disabled = false; button.textContent = "Enviar instruções"; }
     });
+
+    authViews.redefinePassword?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        const dados = new FormData(form);
+        const password = String(dados.get("password") || "");
+        const confirmation = String(dados.get("password_confirmation") || "");
+        if (password.length < 8) {
+            informarAuth("auth-redefine-password-form", "A senha deve ter pelo menos 8 caracteres.");
+            return;
+        }
+        if (password !== confirmation) {
+            informarAuth("auth-redefine-password-form", "As senhas informadas não correspondem.");
+            return;
+        }
+        button.disabled = true;
+        button.textContent = "Salvando...";
+        try {
+            await redefinirSenha(password);
+            form.reset();
+            definirEstadoAutenticado(true);
+            window.dispatchEvent(new CustomEvent("nosso-viver:authenticated"));
+        } catch (error) {
+            console.error("Erro ao redefinir senha:", error);
+            informarAuth("auth-redefine-password-form", error.message || "Não foi possível redefinir sua senha. Solicite um novo link.");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Salvar nova senha";
+        }
+    });
 }
 
 async function requisicao(action, dados = {}) {
@@ -305,8 +498,11 @@ async function requisicao(action, dados = {}) {
         );
         erroResposta.status = resposta.status;
         if (resposta.status === 401) {
-            await supabaseClient.auth.signOut();
+            await supabaseClient.auth.signOut({ scope: "local" }).catch(() => {});
             limparSessao();
+            window.dispatchEvent(new CustomEvent("nosso-viver:unauthenticated"));
+            // Descarta qualquer dado em memória da conta anterior e retorna ao fluxo de login.
+            window.location.reload();
         }
         throw erroResposta;
     }
@@ -315,7 +511,7 @@ async function requisicao(action, dados = {}) {
 }
 
 async function encerrarSessao() {
-    const { error } = await supabaseClient.auth.signOut();
+    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
     limparSessao();
     if (error) throw error;
     window.location.reload();
@@ -326,6 +522,11 @@ async function iniciarAutenticacao() {
     definirEstadoAutenticado(false);
     try {
         const entrou = await garantirLogin();
+        if (passwordRecoveryMode) {
+            definirEstadoAutenticado(false);
+            mostrarTelaAuth("redefinePassword");
+            return false;
+        }
         if (!entrou) { mostrarTelaAuth("home"); return false; }
         await garantirPerfil();
         definirEstadoAutenticado(true);
@@ -333,14 +534,35 @@ async function iniciarAutenticacao() {
     } catch (error) {
         console.error("Falha ao iniciar autenticação:", error);
         currentSession = null;
-        await supabaseClient.auth.signOut().catch(() => {});
+        await supabaseClient.auth.signOut({ scope: "local" }).catch(() => {});
         mostrarTelaAuth("home");
         definirEstadoAutenticado(false);
         return false;
     }
 }
 
-supabaseClient.auth.onAuthStateChange((_event, session) => {
-    currentSession = session;
-    if (!session) definirEstadoAutenticado(false);
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    const previousUserId = currentSession?.user?.id || null;
+    const nextUserId = session?.user?.id || null;
+    const hadSession = Boolean(currentSession?.access_token);
+    currentSession = session || null;
+
+    if (event === "PASSWORD_RECOVERY") {
+        passwordRecoveryMode = true;
+        definirEstadoAutenticado(false);
+        mostrarTelaAuth("redefinePassword");
+        return;
+    }
+
+    if (!session) {
+        definirEstadoAutenticado(false);
+        if (hadSession) {
+            window.dispatchEvent(new CustomEvent("nosso-viver:unauthenticated"));
+        }
+        return;
+    }
+
+    if (previousUserId && nextUserId && previousUserId !== nextUserId) {
+        window.location.reload();
+    }
 });
