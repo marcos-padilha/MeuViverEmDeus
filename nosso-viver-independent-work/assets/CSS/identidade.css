@@ -1,0 +1,54 @@
+/* Identidade "Bíblia de estudo": papel, tinta, fitilho vermelho e índice lateral.
+   Para voltar ao visual antigo, remova o <link> deste arquivo. */
+@import url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..800;1,400..700&family=Alegreya+Sans:wght@400;500;700&display=swap');
+
+body.viver-page{--papel:#fdfdfb;--tinta:#172a33;--capa:var(---quinary-color);--fitilho:#a3293a;--fio:#c5cfd3;background:var(--capa);color:var(--tinta)}
+body.viver-page *{font-family:'Alegreya Sans',sans-serif!important;border-radius:2px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;letter-spacing:normal!important;text-transform:none!important;text-shadow:none!important}
+body.viver-page :is(h1,h2,h3,blockquote,legend,.feature-title,.bible-passage-content,.bible-passage-content *,.study-rich-editor){font-family:'Alegreya',serif!important}
+body.viver-page :is(button,a,article):hover{transform:none!important}
+body.viver-page .blur-bg{display:none}
+body.viver-page :focus-visible{outline:3px solid var(--fitilho);outline-offset:2px}
+
+/* página aberta */
+body.viver-page .viver-layout{gap:0}
+body.viver-page .viver-main{background:var(--papel);padding:clamp(18px,4vw,56px);border-left:1px solid var(--fio)}
+body.viver-page .viver-main :is(article,aside,fieldset,.study-reference-section,.sharing-form-section){background:transparent;border:0;border-top:1px solid var(--fio);padding-inline:0}
+body.viver-page .viver-main h1{font-size:clamp(34px,5vw,58px);font-weight:800;color:var(--tinta);border-bottom:3px double var(--tinta);padding-bottom:8px;margin-bottom:14px}
+
+/* índice lateral, como o recorte de dedo de uma Bíblia */
+body.viver-page .viver-sidebar{background:var(--capa);border:0;color:#fff;padding:28px 0 28px 18px}
+body.viver-page .sidebar-heading h2{color:#fff;font-size:28px}
+body.viver-page .section-nav{margin-top:28px;gap:3px}
+body.viver-page .section-link{background:#ffffff1f;border:0;color:#fff;font-size:16px;font-weight:500;padding:10px 14px;border-radius:18px 0 0 18px!important}
+body.viver-page .section-link:hover{background:#ffffff38}
+body.viver-page .section-link.active{background:var(--papel);color:var(--tinta);font-weight:700;border-right:6px solid var(--fitilho)}
+body.viver-page .sidebar-account{background:transparent;border:0;border-top:1px solid #ffffff66;margin-right:18px;padding-inline:0}
+body.viver-page .sidebar-account :is(p,strong,small,label){color:#fff}
+
+/* versículo de abertura com fitilho */
+body.viver-page .scripture-banner{position:relative;background:transparent;color:var(--tinta);text-align:left;padding:28px 0 28px 46px;min-height:0}
+body.viver-page .scripture-banner::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:18px;background:var(--fitilho);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 14px),0 100%)}
+body.viver-page .scripture-banner *{color:var(--tinta)}
+body.viver-page .scripture-banner blockquote{font-size:clamp(28px,4vw,46px);font-style:italic;line-height:1.2;max-width:22ch;margin:6px 0}
+
+/* sumário no lugar da grade de cards */
+body.viver-page .feature-grid{display:block;columns:2 300px;column-gap:48px}
+body.viver-page .feature-card{display:block;width:100%;min-height:0;break-inside:avoid;background:transparent;border:0;border-bottom:1px dotted var(--tinta);text-align:left;padding:14px 0;color:var(--tinta)}
+body.viver-page .feature-card :is(.feature-title,.feature-description){display:block;margin:0;color:var(--tinta)}
+body.viver-page .feature-title{font-size:23px;font-weight:700}
+body.viver-page .feature-card:hover .feature-title{color:var(--fitilho)}
+
+/* ações */
+body.viver-page :is([class*="primary"],.podcast-roulette-button,#study-taxonomy-dialog-submit){background:var(--capa);color:#fff;border:1px solid var(--capa)}
+body.viver-page :is([class*="secondary"],.text-action){background:transparent;color:var(--capa);border:0;text-decoration:underline;text-underline-offset:4px}
+body.viver-page :is(input,select,textarea,.study-rich-editor):not([type=radio]){background:#fff;color:var(--tinta);border:0;border-bottom:1.5px solid #6d828c}
+body.viver-page .viver-footer{color:var(--tinta);border-top:3px double var(--tinta)}
+
+/* capa de entrada */
+body.viver-page .auth-screen{background:var(--capa)}
+body.viver-page .auth-card{background:var(--papel);border:0;outline:1px solid var(--papel);outline-offset:8px;text-align:left}
+body.viver-page dialog{background:var(--papel);color:var(--tinta);border:0;border-top:8px solid var(--fitilho)}
+
+@media(max-width:800px){body.viver-page .viver-main{border:0}}
+
+body.viver-page .viver-main article.scripture-banner{padding-left:52px}

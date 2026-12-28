@@ -9,13 +9,13 @@
     <link rel="stylesheet" href="/nosso-viver-independent-work/assets/CSS/NossoViver.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">    <link rel="stylesheet" href="/nosso-viver-independent-work/assets/CSS/identidade.css">
+</head>
 <body class="viver-page auth-pending">
     <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title" hidden>
         <div class="auth-card">
-            <div class="auth-symbol" aria-hidden="true">✦</div>
-            <p class="auth-eyebrow">FÉ, ESTUDO E CRESCIMENTO</p>
-            <h1 id="auth-title">Meu viver em Deus<span>.</span></h1>
+
+            <h1 id="auth-title">Meu viver em Deus</h1>
             <p class="auth-intro">Um lugar para aprofundar o conhecimento da Palavra, guardar aprendizados e cultivar uma caminhada com Deus.</p>
             <div class="auth-view" id="auth-home-view">
                 <button class="auth-primary" type="button" data-auth-view="login">Entrar na minha conta</button>
@@ -32,7 +32,7 @@
                     Reenviar e-mail de confirmação
                 </button>
                 <button class="auth-text-button" type="button" data-auth-view="recovery">Esqueci minha senha</button>
-                <button class="auth-back" type="button" data-auth-view="home">← Voltar</button>
+                <button class="auth-back" type="button" data-auth-view="home">Voltar</button>
             </form>
             <form class="auth-view auth-form" id="auth-signup-form" hidden>
                 <h2>Crie seu espaço</h2>
@@ -46,7 +46,7 @@
                     Reenviar e-mail de confirmação
                 </button>
                 <button class="auth-primary" type="submit">Criar minha conta</button>
-                <button class="auth-back" type="button" data-auth-view="home">← Voltar</button>
+                <button class="auth-back" type="button" data-auth-view="home">Voltar</button>
             </form>
             <form class="auth-view auth-form" id="auth-recovery-form" hidden>
                 <h2>Recuperar acesso</h2>
@@ -54,7 +54,7 @@
                 <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
                 <p class="auth-status" id="auth-recovery-status" role="status" aria-live="polite"></p>
                 <button class="auth-primary" type="submit">Enviar instruções</button>
-                <button class="auth-back" type="button" data-auth-view="login">← Voltar ao login</button>
+                <button class="auth-back" type="button" data-auth-view="login">Voltar ao login</button>
             </form>
             <form class="auth-view auth-form" id="auth-redefine-password-form" hidden>
                 <h2>Defina uma nova senha</h2>
@@ -63,7 +63,7 @@
                 <label>Confirme a nova senha<input name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required></label>
                 <p class="auth-status" id="auth-redefine-password-status" role="status" aria-live="polite"></p>
                 <button class="auth-primary" type="submit">Salvar nova senha</button>
-                <button class="auth-back" type="button" data-auth-view="login">← Voltar ao login</button>
+                <button class="auth-back" type="button" data-auth-view="login">Voltar ao login</button>
             </form>
         </div>
     </section>
@@ -71,40 +71,38 @@
     <div class="viver-layout">
         <aside class="viver-sidebar" id="viver-sidebar" aria-label="Navegação do Nosso Viver em Deus">
             <div class="sidebar-heading">
-                <span class="sidebar-mark" aria-hidden="true">✦</span>
+
                 <div>
-                    <p class="eyebrow"></p>
                     <h2>Meu viver<br>em Deus</h2>
                 </div>
             </div>
 
-            <p class="sidebar-label">CAMINHADA</p>
             <nav class="section-nav" aria-label="Seções">
                 <button class="section-link active" type="button" data-section="inicio" aria-current="page">
-                    <span class="nav-icon" aria-hidden="true">⌂</span><span>Início</span>
+<span>Início</span>
                 </button>
                 <button class="section-link" type="button" data-section="podcasts">
-                    <span class="nav-icon" aria-hidden="true">♫</span><span>Podcast</span>
+<span>Podcast</span>
                 </button>
                 <button class="section-link" type="button" data-section="biblia">
-                    <span class="nav-icon" aria-hidden="true">▤</span><span>Bíblia</span>
+<span>Bíblia</span>
                 </button>
                 <button class="section-link" type="button" data-section="conexoes">
-                    <span class="nav-icon" aria-hidden="true">⌘</span><span>Conexões bíblicas</span>
+<span>Conexões bíblicas</span>
                 </button>
                 <button class="section-link" type="button" data-section="estudos">
-                    <span class="nav-icon" aria-hidden="true">▧</span><span>Meus estudos</span>
+<span>Meus estudos</span>
                 </button>
                 <button class="section-link" type="button" data-section="compartilhar">
-                    <span class="nav-icon" aria-hidden="true">✧</span><span>Compartilhando a Palavra</span>
+<span>Compartilhando a Palavra</span>
                 </button>
                 <button class="section-link" type="button" data-section="oracoes">
-                    <span class="nav-icon" aria-hidden="true">♡</span><span>Orações e reflexões</span>
+<span>Orações e reflexões</span>
                 </button>
             </nav>
 
             <section class="sidebar-account" id="sidebar-account" aria-label="Minha conta">
-                <p class="sidebar-account-label">MINHA CONTA</p>
+                <p class="sidebar-account-label">Sua conta</p>
                 <strong id="account-display-name">Minha conta</strong>
                 <small id="account-username"></small>
                 <div class="sidebar-account-actions">
@@ -127,10 +125,7 @@
                 <p class="auth-status" id="account-profile-feedback" role="status" aria-live="polite"></p>
             </section>
 
-            <div class="sidebar-note">
-                <span aria-hidden="true">“</span>
-                <p>Estudar, compreender,<br>viver e compartilhar.</p>
-            </div>
+
         </aside>
 
         <main class="viver-main">
@@ -140,78 +135,74 @@
                     <span></span><span></span><span></span>
                 </button>
                 <span>Meu viver em Deus</span>
-                <span class="mobile-header-mark" aria-hidden="true">✦</span>
+
             </header>
 
             <div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop"></div>
 
             <section class="content-section active" id="section-inicio" data-section-panel="inicio">
                 <div class="welcome-block">
-                    <p class="eyebrow">UM CAMINHO CONSTRUIDO JUNTO A PALAVRA</p>
-                    <h1>Meu viver em Deus<span>.</span></h1>
-                    <p class="welcome-description">Um espaço para aprender, refletir e crescer espiritualmente.</p>
+                    <h1>Meu viver em Deus</h1>
+                    <p class="welcome-description">Leia a Bíblia, anote o que aprendeu e guarde suas orações.</p>
                 </div>
 
                 <article class="scripture-banner">
-                    <div class="scripture-decoration" aria-hidden="true">✧</div>
-                    <p class="scripture-label">MEU PROPÓSITO</p>
+
+                    <p class="scripture-label">Meu propósito</p>
                     <blockquote>“O viver é Cristo e o morrer é lucro”</blockquote>
                     <p class="scripture-reference">Filipenses 1:21</p>
                 </article>
 
                 <div class="section-heading">
                     <div>
-                        <h2>Minha caminhada</h2>
+                        <h2>Sumário</h2>
                     </div>
-                    <p class="section-heading-note">Cada passo, um novo aprendizado.</p>
+                    <p class="section-heading-note"></p>
                 </div>
 
                 <div class="feature-grid">
                     <button class="feature-card feature-card-podcast" type="button" data-go-section="podcasts">
-                        <span class="feature-icon" aria-hidden="true">♫</span>
+
                         <span class="feature-title">Podcast</span>
                         <span class="feature-description">Ouvir, aprender e conversar sobre a Palavra.</span>
-                        <span class="feature-arrow" aria-hidden="true">↗</span>
+
                     </button>
                     <button class="feature-card feature-card-bible" type="button" data-go-section="biblia">
-                        <span class="feature-icon" aria-hidden="true">▤</span>
+
                         <span class="feature-title">Bíblia</span>
                         <span class="feature-description">Ler as Escrituras e explorar seus ensinamentos.</span>
-                        <span class="feature-arrow" aria-hidden="true">↗</span>
+
                     </button>
                     <button class="feature-card feature-card-connections" type="button" data-go-section="conexoes">
-                        <span class="feature-icon" aria-hidden="true">⌘</span>
+
                         <span class="feature-title">Conexões bíblicas</span>
                         <span class="feature-description">Descobrir como as passagens se relacionam.</span>
-                        <span class="feature-arrow" aria-hidden="true">↗</span>
+
                     </button>
                     <button class="feature-card feature-card-studies" type="button" data-go-section="estudos">
-                        <span class="feature-icon" aria-hidden="true">▧</span>
+
                         <span class="feature-title">Meus estudos</span>
                         <span class="feature-description">Guardar aprendizados e anotações da caminhada.</span>
-                        <span class="feature-arrow" aria-hidden="true">↗</span>
+
                     </button>
                     <button class="feature-card feature-card-sharing" type="button" data-go-section="compartilhar">
-                        <span class="feature-icon" aria-hidden="true">✧</span>
+
                         <span class="feature-title">Compartilhando a Palavra</span>
                         <span class="feature-description">Organizar estudos para compartilhar o Evangelho.</span>
-                        <span class="feature-arrow" aria-hidden="true">↗</span>
+
                     </button>
                     <button class="feature-card feature-card-prayer" type="button" data-go-section="oracoes">
-                        <span class="feature-icon" aria-hidden="true">♡</span>
+
                         <span class="feature-title">Orações e reflexões</span>
                         <span class="feature-description">Registrar pedidos, gratidão e testemunhos.</span>
-                        <span class="feature-arrow" aria-hidden="true">↗</span>
+
                     </button>
                 </div>
 
                 <div class="home-bottom-grid">
                     <article class="daily-verse-card">
 
-                        <div class="card-topline">
-                            <span class="eyebrow">PARA HOJE</span>
-                            <span aria-hidden="true">✦</span>
-                        </div>
+
 
                         <h2>Uma palavra para guardar</h2>
 
@@ -222,16 +213,15 @@
                         <p class="daily-verse-reference" id="daily-verse-reference"></p>
 
                         <p class="muted-note" id="daily-verse-status">
-                            Buscando uma passagem para vossa caminhada.
+                            Buscando a passagem de hoje.
                         </p>
 
                         <button class="text-action" type="button" data-go-section="biblia">
-                            Explorar a Bíblia <span aria-hidden="true">→</span>
+                            Explorar a Bíblia
                         </button>
                     </article>
                     <article class="reflection-card">
-                        <span class="reflection-symbol" aria-hidden="true">❝</span>
-                        <p class="eyebrow">UM ESPAÇO DE REFLEXÃO</p>
+
                         <h2>O que tens aprendido?</h2>
                         <p>Que cada leitura lhe aproxime de Deus e que aquilo que aprende também transforme a maneira como vives.</p>
                         <span class="reflection-signature">Pois em primeiro vem o reino do céu.</span>
@@ -240,7 +230,6 @@
             </section>
 
             <section class="content-section podcasts-section" id="section-podcasts" data-section-panel="podcasts" hidden>
-                <p class="eyebrow">APRENDER TAMBÉM É OUVIR</p>
                 <h1>Podcast</h1>
 
                 <p class="podcast-intro">
@@ -251,7 +240,7 @@
 
                     <!-- INFORMAÇÕES DO EPISÓDIO -->
                     <div class="podcast-feature-info">
-                        <span class="podcast-feature-label">ÚLTIMO EPISÓDIO</span>
+                        <span class="podcast-feature-label">Último episódio</span>
 
                         <div class="podcast-episode-cover">
                             <img
@@ -301,7 +290,7 @@
                 <section class="podcast-roulette" aria-labelledby="podcast-roulette-title">
 
                     <div class="podcast-roulette-header">
-                        <span class="podcast-feature-label">ESCOLHA ALEATÓRIA</span>
+                        
                         <h2 id="podcast-roulette-title">Roleta de episódios</h2>
                         <p>
                             Sem saber o que ouvir?
@@ -338,7 +327,6 @@
                 hidden>
 
                 <div class="bible-heading">
-                    <p class="eyebrow">A PALAVRA COMO FUNDAMENTO</p>
                     <h1>Bíblia</h1>
                     <p>
                         Onde tudo se inicia e onde tudo termina
@@ -346,7 +334,7 @@
                 </div>
 
                 <div class="bible-version-label">
-                    <span>VERSÃO ATUAL</span>
+                    <span>Versão</span>
                     <strong>Nova Versão Internacional (NVI)</strong>
                 </div>
 
@@ -376,7 +364,6 @@
 
                     <div class="bible-reading-header">
                         <div>
-                            <span class="eyebrow">LEITURA BÍBLICA</span>
                             <h2 id="bible-passage-title"></h2>
                         </div>
                         <div class="bible-reading-actions">
@@ -388,7 +375,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                Abrir na YouVersion ↗
+                                Abrir na YouVersion 
                             </a>
                         </div>
                     </div>
@@ -397,11 +384,11 @@
                         <p id="bible-attribution" class="bible-copyright"></p>
                     <div class="bible-reading-navigation">
                         <button type="button" id="bible-previous-button" disabled>
-                            ← Anterior
+                            Anterior
                         </button>
 
                         <button type="button" id="bible-next-button" disabled>
-                            Próximo →
+                            Próximo
                         </button>
                     </div>
 
@@ -412,7 +399,6 @@
             <section class="content-section connections-section" id="section-conexoes" data-section-panel="conexoes" hidden>
     <header class="connections-heading">
         <div>
-            <p class="eyebrow">AS ESCRITURAS EM DIÁLOGO</p>
             <h1>Conexões bíblicas</h1>
             <p>Referências cruzadas, oficiais e nossas.</p>
         </div>
@@ -426,7 +412,6 @@
     <section class="connections-panel" id="connections-library" role="tabpanel" aria-labelledby="connections-tab-library">
         <div class="connections-panel-heading">
             <div>
-                <p class="eyebrow">CONSULTA EXTERNA</p>
                 <h2>Referências cruzadas</h2>
             </div>
         </div>
@@ -448,11 +433,10 @@
     <section class="connections-panel" id="connections-personal" role="tabpanel" aria-labelledby="connections-tab-personal" hidden>
         <div class="connections-panel-heading">
             <div>
-                <p class="eyebrow">NOSSO ACERVO</p>
                 <h2>Minhas referências</h2>
                 <p>Registre conexões encontradas durante a leitura. Estes registros ficam vinculados à sua conta.</p>
             </div>
-            <button type="button" class="connections-primary-button" id="personal-reference-create">＋ Nova referência</button>
+            <button type="button" class="connections-primary-button" id="personal-reference-create">Nova referência</button>
         </div>
         <div class="connections-personal-toolbar">
             <label class="connections-search-input" for="personal-reference-search">Buscar nos registros<input id="personal-reference-search" type="search" placeholder="Passagem, título, explicação ou tag..."></label>
@@ -500,7 +484,6 @@
 
                 <div class="studies-heading">
                     <div>
-                        <p class="eyebrow">APRENDIZADOS QUE PERMANECEM</p>
                         <h1>Seus cadernos</h1>
                         <p class="studies-intro">
                             Espaços para organizar seus estudos, registrar descobertas
@@ -509,7 +492,7 @@
                     </div>
 
                     <button type="button" class="studies-primary-button" id="study-create-notebook-button">
-                        <span aria-hidden="true">＋</span>
+                       
                         Novo caderno
                     </button>
                 </div>
@@ -517,7 +500,7 @@
                 <div id="study-notebooks-status" class="studies-status" role="status" hidden></div>
 
                 <div id="study-notebooks-empty" class="studies-empty" hidden>
-                    <span class="studies-empty-icon" aria-hidden="true">▧</span>
+
                     <h2>Sua história de estudos começa aqui</h2>
                     <p>
                         Crie o primeiro caderno para reunir passagens,
@@ -539,14 +522,13 @@
                         class="study-back-button"
                         id="study-back-to-notebooks"
                     >
-                        <span aria-hidden="true">←</span>
+                       
                         Voltar aos cadernos
                     </button>
                 </div>
 
                 <header class="study-detail-header">
                     <div>
-                        <p class="eyebrow">VOSSA CAMINHADA</p>
                         <h2 id="study-detail-title"></h2>
                         <p id="study-detail-description"></p>
                     </div>
@@ -556,7 +538,7 @@
                         class="studies-primary-button"
                         id="study-create-note-button"
                     >
-                        <span aria-hidden="true">＋</span>
+                       
                         Novo estudo
                     </button>
                 </header>
@@ -570,7 +552,7 @@
                 ></div>
 
                 <div id="study-notes-empty" class="studies-empty" hidden>
-                    <span class="studies-empty-icon" aria-hidden="true">▤</span>
+
                     <h3>Nenhum estudo neste caderno ainda</h3>
                     <p>
                         Este é o espaço para reunir passagens, descobertas,
@@ -598,7 +580,6 @@
 
                     <header class="study-modal-header">
                         <div>
-                            <p class="eyebrow">VOSSA CAMINHADA</p>
                             <h2 id="study-notebook-modal-title">Novo caderno</h2>
                             <p class="study-modal-description">
                                 Um novo espaço para reunir aprendizados e descobertas bíblicas.
@@ -694,7 +675,6 @@
 
                     <header class="study-modal-header">
                         <div>
-                            <p class="eyebrow">VOSSA CAMINHADA</p>
                             <h2 id="study-note-modal-title">Novo estudo</h2>
                             <p class="study-modal-description">
                                 Registre aquilo que está descobrindo nas Escrituras.
@@ -811,7 +791,7 @@
                                 id="study-add-reference"
                                 hidden
                             >
-                                ＋ Adicionar referência
+                                Adicionar referência
                             </button>
 
                             <div
@@ -947,7 +927,6 @@
                 <form id="study-taxonomy-dialog-form" class="study-taxonomy-dialog-content">
                     <header class="study-taxonomy-dialog-header">
                         <div>
-                            <p class="eyebrow">ORGANIZAÇÃO DO ESTUDO</p>
                             <h2 id="study-taxonomy-dialog-title">Novo tema</h2>
                         </div>
                         <button
@@ -993,7 +972,6 @@
 
                 <header class="sharing-heading">
                     <div>
-                        <p class="eyebrow">A PALAVRA COMPARTILHADA</p>
                         <h1>Compartilhando a Palavra</h1>
                         <p>
                             Preparar estudos temáticos para explicar, com cuidado
@@ -1071,7 +1049,7 @@
                         <button type="button"
                             class="sharing-primary-button"
                             id="sharing-new-sermon">
-                            + Nova pregação
+                            Nova pregação
                         </button>
                     </div>
 
@@ -1122,7 +1100,6 @@
                     hidden>
                     <div class="sharing-panel-heading">
                         <div>
-                            <p class="sharing-view-eyebrow">MINHA PREPARAÇÃO</p>
                             <h2 id="sharing-view-title">Pregação</h2>
                             <p id="sharing-view-subtitle">Visualização da mensagem</p>
                         </div>
@@ -1232,7 +1209,7 @@
                                 <button type="button"
                                     class="sharing-secondary-button"
                                     id="sharing-add-studies">
-                                    + Adicionar estudos existentes
+                                    Adicionar estudos existentes
                                 </button>
                             </div>
 
@@ -1262,7 +1239,7 @@
                             <label for="sharing-sermon-development">
                                 Desenvolvimento
                             <textarea
-                                id="sharing-field"
+                                id="sharing-sermon-development"
                                 rows="5"
                                 placeholder="Desenvolva a mensagem, explique o contexto e aprofunde os argumentos bíblicos..."
                             ></textarea>
@@ -1384,10 +1361,9 @@
             >
                 <header class="prayers-heading">
                     <div>
-                        <p class="eyebrow">MINHA CAMINHADA COM DEUS</p>
                         <h1>Orações e reflexões</h1>
                         <p>
-                            Um espaço para guardar vossas orações, pensamentos,
+                            Um espaço para guardar suas orações, pensamentos,
                             aprendizados e momentos importantes da caminhada.
                         </p>
                     </div>
@@ -1400,7 +1376,7 @@
                         class="sharing-primary-button"
                         id="prayer-new-button"
                     >
-                        + Nova oração
+                        Nova oração
                     </button>
 
                     <button
@@ -1408,7 +1384,7 @@
                         class="sharing-secondary-button"
                         id="reflection-new-button"
                     >
-                        + Nova reflexão
+                        Nova reflexão
                     </button>
                 </div>
 
@@ -1435,7 +1411,7 @@
                         <h2>Nenhum registro por enquanto</h2>
                         <p>
                             Este espaço está aberto para guardar aquilo
-                            que deseja preservar em vossa caminhada.
+                            que deseja preservar na sua caminhada.
                         </p>
                     </div>
 
@@ -1526,7 +1502,7 @@
                     <button type="button"
                         id="prayers-view-back"
                         class="sharing-secondary-button">
-                        ← Voltar aos registros
+                        Voltar aos registros
                     </button>
 
                     <article class="prayers-view-card">
@@ -1550,7 +1526,7 @@
 
 
             <footer class="viver-footer">
-                <span>Meu viver em Deus</span><span>“Crescei na graça e conhecimento.” · 2 Pedro 3:18</span>
+                <span>Meu viver em Deus</span><span>“Crescei na graça e conhecimento.” (2 Pedro 3:18)</span>
             </footer>
         </main>
     </div>
