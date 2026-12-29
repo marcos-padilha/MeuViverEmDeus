@@ -1,0 +1,72 @@
+/* Tela de entrada: uma Bíblia aberta sobre a capa. Só visual; o JavaScript não muda. */
+body.viver-page .auth-screen{
+  position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;overflow:hidden;padding:40px 24px;perspective:1800px;
+  background:radial-gradient(ellipse at center,#ffffff26,transparent 65%),var(---quinary-color,#315b70)
+}
+/* o ícone da página, grande, ao fundo */
+body.viver-page .auth-screen::before{
+  content:"";position:absolute;inset:-60px;z-index:-1;pointer-events:none;transform:rotate(-8deg) scale(1.2);
+  background:url("../icone-entrada.png") center/150px repeat;opacity:.2
+}
+/* o livro: a borda escura é a capa; as sombras laterais, o maço de folhas */
+body.viver-page .auth-card{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(960px,100%);min-height:600px;padding:0;
+  background:var(--papel);border:0;outline:12px solid #1d3a49;outline-offset:6px;text-align:left;
+  box-shadow:-6px 0 0 -1px #e9e4d6,6px 0 0 -1px #e9e4d6,0 34px 60px #0007!important;
+  animation:abrir-livro .7s ease-out both
+}
+/* fitilho */
+body.viver-page .auth-card::after{
+  content:"";position:absolute;left:calc(50% - 11px);top:-18px;width:22px;height:120px;background:var(--fitilho);z-index:2;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);transition:height .35s ease
+}
+body.viver-page .auth-card:hover::after{height:150px}
+body.viver-page .pagina{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:52px 46px}
+body.viver-page .pagina-esq{align-items:center;text-align:center;background:linear-gradient(90deg,transparent 82%,#7a6a4a26)}
+body.viver-page .pagina-dir{background:linear-gradient(270deg,transparent 82%,#7a6a4a26);perspective:1400px}
+body.viver-page .pagina-selo{width:96px;height:96px;object-fit:contain;margin-bottom:6px}
+body.viver-page .auth-card h1{margin:0;font-size:clamp(32px,4vw,44px);font-weight:800;line-height:1.05;color:var(--tinta)}
+body.viver-page .auth-intro{max-width:34ch;margin:14px auto 0;font-size:16px;line-height:1.6;color:#4c626c}
+body.viver-page .pagina-versiculo{margin:28px 0 0;padding-top:20px;border-top:3px double var(--fio)}
+body.viver-page .pagina-versiculo blockquote{margin:0;font-family:'Alegreya',serif!important;font-style:italic;font-size:22px;line-height:1.4}
+body.viver-page .pagina-versiculo figcaption{margin-top:8px;font-weight:700;color:var(--fitilho)}
+
+/* cada tela "vira a página" ao aparecer */
+body.viver-page .pagina-dir .auth-view{transform-origin:left center;animation:virar .55s ease-out both}
+body.viver-page .auth-view h2{font-size:30px;text-align:left;border-bottom:1px solid var(--fio);padding-bottom:8px}
+body.viver-page .auth-view label{font-size:14px}
+body.viver-page .auth-form input{font-size:16px;min-height:46px}
+body.viver-page .auth-primary,body.viver-page .auth-secondary{min-height:52px;font-size:16px;font-weight:700;cursor:pointer;transition:background .2s,color .2s,padding .2s}
+
+/* Entrar e Criar conta, como capítulos do sumário */
+body.viver-page #auth-home-view{gap:0}
+body.viver-page #auth-home-view>button{
+  position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:92px;padding:14px 10px;
+  background:transparent;color:var(--tinta);border:0;border-bottom:1px dotted var(--tinta);text-align:left;text-decoration:none;
+  font-family:'Alegreya',serif!important;font-size:26px;font-weight:800
+}
+body.viver-page #auth-home-view>button::before{font-size:44px;line-height:1;color:var(--fitilho);min-width:34px}
+body.viver-page #auth-home-view>button:nth-of-type(1)::before{content:"1"}
+body.viver-page #auth-home-view>button:nth-of-type(2)::before{content:"2"}
+body.viver-page #auth-home-view>button::after{content:"abrir";margin-left:auto;font:700 14px 'Alegreya Sans',sans-serif;color:var(--papel);background:var(--capa);padding:8px 14px;opacity:.85}
+body.viver-page #auth-home-view>button:is(:hover,:focus-visible){background:#315b7014;padding-left:22px}
+body.viver-page #auth-home-view>button:is(:hover,:focus-visible)::after{opacity:1;background:var(--fitilho)}
+body.viver-page .auth-footnote{font-size:14px;margin-top:22px;text-align:left}
+
+@keyframes abrir-livro{from{opacity:0;transform:rotateX(14deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes virar{from{opacity:0;transform:rotateY(-55deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body.viver-page .auth-card,body.viver-page .pagina-dir .auth-view{animation:none}}
+
+/* celular: uma página sobre a outra */
+@media(max-width:760px){
+  body.viver-page .auth-screen{padding:30px 18px}
+  body.viver-page .auth-card{grid-template-columns:1fr;min-height:0;outline-width:8px;outline-offset:4px}
+  body.viver-page .auth-card::after{left:auto;right:18px;height:74px}
+  body.viver-page .auth-card:hover::after{height:74px}
+  body.viver-page .pagina{padding:26px 22px;background:none}
+  body.viver-page .pagina-esq{border-bottom:3px double var(--fio)}
+  body.viver-page .pagina-selo{width:64px;height:64px}
+  body.viver-page .auth-intro{font-size:15px}
+  body.viver-page .pagina-versiculo{display:none}
+  body.viver-page #auth-home-view>button{font-size:22px;min-height:76px}
+}
